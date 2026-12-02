@@ -475,3 +475,13 @@
     - **UI**: вторая форма-сиблинг в `admin/general.vue` (вложенные form нельзя — отдельный FormElement mt-6): switch enabled, поля токена/chat id/webhook, events-чипы (нативные checkbox v-model массив, компонент чекбокса в проекте отсутствует), кнопки Save/«Отправить тест» с выводом ok/error. Локали en/ru/zh-CN: admin.notify.* + admin.notify.events.<ключ с `_` вместо точек> + zod.notify.webhookUrl.
     - **Ловушки**: (а) shared-функции на сервере НЕ авто-импортятся — явный import из '#shared/utils/notify' (как blockMonitor→blockrisk); (б) value+type импорт одного модуля — объединять inline `type` (паттерн Database.ts), CI import/no-duplicates; (в) тест-сайд: NOTIFY_DEFAULT_CONFIG.enabled=false — в shouldNotify-тестах каждый канал-кейс обязан свой enabled:true.
     - Vitest **46/46 (11 файлов)**, coverage statements 76.8% (notify.ts поднял), prettier/eslint чисто.
+
+### 2026-12-02: CI после нотификатора — typecheck + critical audit + Trivy (раунд фикса)
+
+131. **Три падения на `dfa36a9` и их починка (`de75fb5`)**:
+    - **TS2554** `general.vue(212)`: `useSubmit(url, options, opts)` — третий аргумент ОБЯЗАТЕЛЕН (`SubmitOpts.revert` не опционален). Паттерн: каждая useSubmit-форма обязана иметь свою revert-функцию (function declaration — хостинг спасает порядок объявления).
+    - **pnpm audit critical**: cross-spawn 7.0.6 (инъекция batch-команд на Windows, devtools-цепочка @vitejs/devtools→@modelcontextprotocol/client). Override `cross-spawn@7.0.6: '>=7.1.0 <8'` — ЖЁСТКО <8: без капа pnpm выдал 8.0.0 (мажор!).
+    - **Три Trivy-HIGH**: openssl alpine (база `node:24-alpine`, фиксы есть в репо Alpine) → `RUN apk upgrade --no-cache` перед apk add в финальной стадии Dockerfile (постоянная гигиена, не .trivyignore); node-tar 7.5.22 и ws 8.21.3 в node_modules образа → pnpm overrides.
+    - **УРОК pnpm-overrides (важное!)**: версии в селекторах ключей матчат **ЗАПРОС консюмера**, а не разрешённую lock-версию. `ws@8.18.3` когда-то работал (консюмеры просили ^8.5.6 → резолв 8.18.3 → …), но `ws@8.21.3: '>=8.23.0'` на залоченную 8.21.3 НЕ подействовал вовсе (резолв из lockfile не пересматривается селектором по resolution). Сработало: (а) `tar@7.5.1` — селектор по исходному ranges-запросу node-pre-gyp (^7.5.1); (б) глобальный ключ `ws: '>=8.23.0'` (безопасно: в lock одна ветка ws, консюмеры ^8.x). Проверка после фикса: `grep -E "^  (ws|tar|cross-spawn)@" pnpm-lock.yaml` → ws 8.23.1, tar 8.0.5, cross-spawn 7.1.2.
+    - Мажор tar 7→8 осознан: единственный pnpm-консюмер @mapbox/node-pre-gyp, его install-скрипты не исполняются (allowBuilds:false), рантайм-импорта нет. npm-internal tar/ws в базовом образе overrides не достижимы (класс п.36/44 — .trivyignore/apk).
+    - Vitest 46/46, audit critical 1→0 локально.
