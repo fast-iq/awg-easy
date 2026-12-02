@@ -161,8 +161,11 @@
 
 <script setup lang="ts">
 import { levelColor } from '#shared/utils/blockrisk';
-import { NOTIFY_DEFAULT_CONFIG, NOTIFY_EVENT_KEYS } from '#shared/utils/notify';
-import type { NotifyConfigType } from '#shared/utils/notify';
+import {
+  NOTIFY_DEFAULT_CONFIG,
+  NOTIFY_EVENT_KEYS,
+  type NotifyConfigType,
+} from '#shared/utils/notify';
 
 const { data: _data, refresh } = await useFetch(`/api/admin/general`, {
   method: 'get',
