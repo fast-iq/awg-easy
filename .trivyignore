@@ -13,3 +13,25 @@ CVE-2026-109869
 
 # undici TLS renegotiation DoS (base-image npm; same class as above)
 CVE-2026-87018
+
+# node-tar cluster (17 HIGH, 2026-12-02): npm-internal tar@7.5.22 under
+# usr/local/lib/node_modules/npm (base image node:24-alpine). The APP tree is
+# clean — pnpm override bumps it to 8.0.5. Not reachable from pnpm overrides;
+# clears itself on next node image refresh.
+CVE-2026-140234
+CVE-2026-140235
+CVE-2026-140236
+CVE-2026-140238
+CVE-2026-140239
+CVE-2026-140240
+CVE-2026-140241
+CVE-2026-140242
+CVE-2026-140244
+CVE-2026-140245
+CVE-2026-140246
+CVE-2026-140247
+CVE-2026-140248
+CVE-2026-140249
+CVE-2026-140250
+CVE-2026-140251
+CVE-2026-140252
