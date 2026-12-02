@@ -1,53 +1,78 @@
-// Audit log table: schema smoke test + retention (prune) semantics,
-// mirroring AuditService SQL against the real migration 0003.
-import { DatabaseSync } from 'node:sqlite';
+// AuditService against the real migration 0003: entry round-trip, listing
+// order, action filter, and the 90-day retention prune. The service is
+// imported straight from its TypeScript source (same pattern as the traffic
+// tests), so coverage instruments the real file.
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
+import { AuditService } from '../server/database/repositories/audit/service';
 
-const MIG = new URL('../server/database/migrations/', import.meta.url);
-
-function freshDb() {
-  const db = new DatabaseSync(':memory:');
-  const sql = readFileSync(new URL('0003_big_purple_man.sql', MIG), 'utf8');
-  db.exec(sql);
-  return db;
+async function freshService() {
+  const client = createClient({ url: ':memory:' });
+  const sql = readFileSync(
+    resolve(
+      import.meta.dirname,
+      '../server/database/migrations/0003_big_purple_man.sql'
+    ),
+    'utf8'
+  );
+  for (const stmt of sql.split('--> statement-breakpoint')) {
+    const trimmed = stmt.trim();
+    if (trimmed) await client.executeMultiple(trimmed);
+  }
+  return { svc: new AuditService(drizzle({ client })), client };
 }
 
-test('audit_log_table accepts a typical entry and lists newest first', () => {
-  const db = freshDb();
-  const ins = db.prepare(
-    `INSERT INTO audit_log_table (user_id, username, action, target, details, ip)
-     VALUES (?, ?, ?, ?, ?, ?)`
-  );
-  ins.run(1, 'admin', 'client.created', 'laptop', '{"clientId":7}', '1.2.3.4');
-  ins.run(null, 'anonymous', 'login_failed', 'admin', null, '9.9.9.9');
+test('entries round-trip and list newest first', async () => {
+  const { svc } = await freshService();
+  await svc.create({
+    userId: 1,
+    username: 'admin',
+    action: 'client.created',
+    target: 'laptop',
+    details: { clientId: 7 },
+    ip: '1.2.3.4',
+  });
+  await svc.create({
+    userId: null,
+    username: 'anonymous',
+    action: 'login_failed',
+    target: 'admin',
+    ip: '9.9.9.9',
+  });
 
-  const rows = db
-    .prepare('SELECT * FROM audit_log_table ORDER BY ts DESC, id DESC')
-    .all();
+  const rows = await svc.list({ limit: 10, offset: 0 });
   expect(rows.length).toBe(2);
   expect(rows[0].username).toBe('anonymous');
   expect(rows[0].details).toBeNull();
   expect(rows[1].action).toBe('client.created');
+  expect(rows[1].details).toEqual({ clientId: 7 });
+
+  const filtered = await svc.list({
+    limit: 10,
+    offset: 0,
+    action: 'login_failed',
+  });
+  expect(filtered.length).toBe(1);
+  expect(filtered[0].ip).toBe('9.9.9.9');
 });
 
-test('prune deletes only rows older than the retention cutoff', () => {
-  const db = freshDb();
-  const ins = db.prepare(
-    `INSERT INTO audit_log_table (username, action, ts) VALUES (?, ?, ?)`
+test('prune deletes only rows older than the retention cutoff', async () => {
+  const { svc, client } = await freshService();
+  await svc.create({ userId: 1, username: 'admin', action: 'login' });
+  await svc.create({ userId: 1, username: 'admin', action: 'login' });
+
+  // age the first entry past the 90-day cutoff, push the second to the future
+  await client.executeMultiple(
+    `UPDATE audit_log_table SET ts = '2000-01-01 00:00:00' WHERE id = 1;
+     UPDATE audit_log_table SET ts = '2999-01-01 00:00:00' WHERE id = 2;`
   );
-  ins.run('admin', 'login', '2000-01-01 00:00:00'); // ancient
-  ins.run('admin', 'login', '2999-01-01 00:00:00'); // future, kept
 
-  const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .replace('T', ' ')
-    .slice(0, 19);
-  db.prepare('DELETE FROM audit_log_table WHERE ts < ?').run(cutoff);
+  await svc.prune(90);
 
-  const rows = db
-    .prepare('SELECT username, action, ts FROM audit_log_table')
-    .all();
+  const rows = await svc.list({ limit: 10, offset: 0 });
   expect(rows.length).toBe(1);
-  expect(rows[0].ts).toBe('2999-01-01 00:00:00');
+  expect(String(rows[0].ts)).toContain('2999-01-01');
 });

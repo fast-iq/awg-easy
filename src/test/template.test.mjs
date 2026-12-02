@@ -1,11 +1,7 @@
+// template() imported straight from the source module (its InterfaceType
+// import is type-only and erased; no nitro context at runtime).
 import { expect, test } from 'vitest';
-
-// mirrors server/utils/utils/template.ts semantics (kept in sync manually):
-// replaces {{word}} placeholders; unknown keys stay verbatim
-const template = (templ, values) =>
-  templ.replace(/\{\{(\w+)\}\}/g, (match, key) =>
-    values[key] !== undefined ? values[key] : match
-  );
+import { template } from '../server/utils/template';
 
 test('substitutes placeholders', () => {
   expect(

@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        command: ["lint", "typecheck", "format:check", "test"]
+        command: ["lint", "typecheck", "format:check", "test:coverage"]
 
     steps:
       - name: Checkout repository

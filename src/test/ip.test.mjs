@@ -1,11 +1,8 @@
+// isValidRouteTarget imported straight from server/utils/types.ts (its zod /
+// is-cidr / #shared imports all resolve under vitest; h3 types are erased),
+// so the real validator is under test.
 import { expect, test } from 'vitest';
-import isCidr from 'is-cidr';
-
-// mirrors isValidRouteTarget from server/utils/types.ts (kept in sync manually:
-// importing it directly would pull the whole nitro auto-import context)
-const BLOCKED = new Set(['0.0.0.0/0', '::/0']);
-const isValidRouteTarget = (v) =>
-  !BLOCKED.has(v) && (isCidr(v) !== 0 || isCidr(`${v}/32`) !== 0);
+import { isValidRouteTarget } from '../server/utils/types';
 
 test('accepts valid IPv4 CIDR and bare addresses', () => {
   expect(isValidRouteTarget('192.168.77.0/24')).toBe(true);

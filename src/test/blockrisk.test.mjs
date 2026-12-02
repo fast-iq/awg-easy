@@ -1,46 +1,20 @@
 // Registry block-risk pure logic (shared/utils/blockrisk) + streaming dump
 // parsers (server/utils/blockMonitor scanZipDump/scanRangesText).
-import { readFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+// Imported straight from the TypeScript sources (vitest transforms them) so
+// the coverage instrument sees the real files. blockMonitor.ts touches nitro
+// auto-import globals (Database, logAudit) only inside runBlockMonitorCheck,
+// which these tests never call — the exported scan helpers are dependency-free.
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { build } from 'esbuild';
 import { zipSync, strToU8 } from 'fflate';
-
-// blockMonitor.ts uses nitro auto-imports (#shared alias, Database/logAudit
-// globals). esbuild resolves the alias; the globals stay free identifiers —
-// the exported scan functions never touch them.
-const outDir = mkdtempSync(join(tmpdir(), 'awg-blockrisk-'));
-await build({
-  entryPoints: [resolve(import.meta.dirname, '../shared/utils/blockrisk.ts')],
-  bundle: true,
-  format: 'esm',
-  outfile: join(outDir, 'blockrisk.mjs'),
-  logLevel: 'silent',
-});
-await build({
-  entryPoints: [
-    resolve(import.meta.dirname, '../server/utils/blockMonitor.ts'),
-  ],
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  external: ['node:*'],
-  alias: {
-    '#shared/utils/blockrisk': resolve(
-      import.meta.dirname,
-      '../shared/utils/blockrisk.ts'
-    ),
-  },
-  outfile: join(outDir, 'blockmonitor.mjs'),
-  logLevel: 'silent',
-});
-
-const { createScanState, scanLine, levelOf, isIPv4String, cidrToRange } =
-  await import(join(outDir, 'blockrisk.mjs'));
-const { scanRangesText, scanZipDump } = await import(
-  join(outDir, 'blockmonitor.mjs')
-);
+import {
+  createScanState,
+  scanLine,
+  levelOf,
+  isIPv4String,
+  cidrToRange,
+} from '#shared/utils/blockrisk';
+import { scanRangesText, scanZipDump } from '../server/utils/blockMonitor';
 
 function streamFromText(text) {
   const bytes = strToU8(text);

@@ -1,12 +1,14 @@
 // TrafficService semantics against the real migrations: baseline-only first
 // sample, delta accumulation, counter-reset handling, totals/prune.
+// TrafficService is imported straight from its TypeScript source (vitest/oxc
+// transforms it; `#db` is type-only and aliased), so coverage instruments the
+// real file.
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
-import { build } from 'esbuild';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
+import { TrafficService } from '../server/database/repositories/traffic/service';
 
 const MIGRATIONS = [
   '0000_short_skin.sql',
@@ -31,23 +33,6 @@ async function freshService() {
   }
   const db = drizzle({ client });
 
-  const outDir = mkdtempSync(join(tmpdir(), 'traffic-bundle-'));
-  const outfile = join(outDir, 'service.bundle.mjs');
-  await build({
-    entryPoints: [
-      resolve(
-        import.meta.dirname,
-        '../server/database/repositories/traffic/service.ts'
-      ),
-    ],
-    bundle: true,
-    format: 'esm',
-    platform: 'node',
-    external: ['drizzle-orm', 'drizzle-orm/*', 'node:*'],
-    outfile,
-    logLevel: 'silent',
-  });
-  const { TrafficService } = await import(outfile);
   const svc = new TrafficService(db);
   return { svc, client };
 }
