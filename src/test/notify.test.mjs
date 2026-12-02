@@ -1,0 +1,119 @@
+// Notification pure layer (shared/utils/notify): channel gating, event
+// filtering, message formatting, config validation, plus the 0006 column
+// drift guard — same rules the notifier and the admin form rely on.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect, test } from 'vitest';
+import {
+  NOTIFY_DEFAULT_CONFIG,
+  buildWebhookPayload,
+  formatNotifyText,
+  isNotifyConfig,
+  isSafeWebhookUrl,
+  shouldNotify,
+} from '#shared/utils/notify';
+
+function config(overrides = {}) {
+  return {
+    ...NOTIFY_DEFAULT_CONFIG,
+    telegramBotToken: '123:abc',
+    telegramChatId: '-1001',
+    ...overrides,
+  };
+}
+
+test('shouldNotify gates on enabled flag and channels', () => {
+  expect(shouldNotify(null, 'login_failed')).toBe(false);
+  expect(shouldNotify(config({ enabled: false }), 'login_failed')).toBe(false);
+  // enabled but no channel configured at all
+  expect(
+    shouldNotify(
+      config({
+        enabled: true,
+        telegramBotToken: '',
+        telegramChatId: '',
+        webhookUrl: '',
+      }),
+      'login_failed'
+    )
+  ).toBe(false);
+  // webhook-only is a valid channel
+  expect(
+    shouldNotify(
+      config({
+        enabled: true,
+        telegramBotToken: '',
+        telegramChatId: '',
+        webhookUrl: 'https://x',
+      }),
+      'login_failed'
+    )
+  ).toBe(true);
+});
+
+test('shouldNotify matches exact actions and the * wildcard', () => {
+  const cfg = config({ enabled: true, events: ['login_failed'] });
+  expect(shouldNotify(cfg, 'login_failed')).toBe(true);
+  expect(shouldNotify(cfg, 'client.created')).toBe(false);
+  expect(shouldNotify(config({ enabled: true, events: ['*'] }), 'any.x')).toBe(
+    true
+  );
+});
+
+test('formatNotifyText includes fields and truncates to Telegram limits', () => {
+  const text = formatNotifyText({
+    action: 'login_failed',
+    username: 'admin',
+    target: 'admin',
+    ip: '1.2.3.4',
+    ts: '2026-12-02 07:00:00',
+  });
+  expect(text).toContain('login_failed');
+  expect(text).toContain('admin');
+  expect(text).toContain('1.2.3.4');
+  const huge = formatNotifyText({
+    action: 'a',
+    username: 'u'.repeat(5000),
+  });
+  expect(huge.length).toBeLessThanOrEqual(3901);
+});
+
+test('buildWebhookPayload fills defaults', () => {
+  expect(buildWebhookPayload({ action: 'x', username: 'u' })).toEqual({
+    action: 'x',
+    username: 'u',
+    target: '',
+    ip: '',
+    ts: '',
+    details: null,
+  });
+});
+
+test('config validation accepts shapes and rejects junk', () => {
+  expect(isNotifyConfig(config())).toBe(true);
+  expect(isNotifyConfig(null)).toBe(false);
+  expect(isNotifyConfig({ ...config(), events: 'nope' })).toBe(false);
+  expect(isNotifyConfig({ ...config(), enabled: 'yes' })).toBe(false);
+});
+
+test('webhook URL must be plain http(s)', () => {
+  expect(isSafeWebhookUrl('')).toBe(true);
+  expect(isSafeWebhookUrl('https://example.com/hook')).toBe(true);
+  expect(isSafeWebhookUrl('http://10.0.0.1:8080')).toBe(true);
+  expect(isSafeWebhookUrl('file:///etc/passwd')).toBe(false);
+  expect(isSafeWebhookUrl('data:text/plain,hi')).toBe(false);
+  expect(isSafeWebhookUrl('not a url')).toBe(false);
+});
+
+// single ALTER drift guard (cf. the 0002/0004 lessons in AGENTS.md)
+test('migration 0006 adds notify_config column as the only statement', () => {
+  const sql = readFileSync(
+    resolve(
+      import.meta.dirname,
+      '../server/database/migrations/0006_black_revanche.sql'
+    ),
+    'utf8'
+  );
+  expect(sql).toContain('notify_config');
+  expect(sql.split('--> statement-breakpoint').length).toBe(1);
+});

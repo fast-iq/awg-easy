@@ -18,6 +18,7 @@ const files = [
   '0003_big_purple_man.sql',
   '0004_naive_wallow.sql',
   '0005_sudden_mister_sinister.sql',
+  '0006_black_revanche.sql',
 ];
 
 function applyAll() {

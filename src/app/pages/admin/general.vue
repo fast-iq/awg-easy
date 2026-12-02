@@ -88,16 +88,129 @@
         </div>
       </FormGroup>
     </FormElement>
+    <FormElement class="mt-6" @submit.prevent="submitNotify">
+      <FormGroup>
+        <FormHeading>{{ $t('admin.notify.label') }}</FormHeading>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          {{ $t('admin.notify.desc') }}
+        </p>
+        <FormSwitchField
+          id="notifyEnabled"
+          v-model="notify.enabled"
+          :label="$t('admin.notify.enabled')"
+        />
+        <FormTextField
+          id="notifyBotToken"
+          v-model="notify.telegramBotToken"
+          :label="$t('admin.notify.botToken')"
+          :description="$t('admin.notify.botTokenDesc')"
+        />
+        <FormTextField
+          id="notifyChatId"
+          v-model="notify.telegramChatId"
+          :label="$t('admin.notify.chatId')"
+          :description="$t('admin.notify.chatIdDesc')"
+        />
+        <FormTextField
+          id="notifyWebhookUrl"
+          v-model="notify.webhookUrl"
+          :label="$t('admin.notify.webhook')"
+          :description="$t('admin.notify.webhookDesc')"
+        />
+        <div>
+          <p class="mb-2 text-sm font-medium">
+            {{ $t('admin.notify.events') }}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <label
+              v-for="key in NOTIFY_EVENT_KEYS"
+              :key="key"
+              class="flex cursor-pointer items-center gap-1.5 rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600"
+              :class="
+                notify.events.includes(key)
+                  ? 'bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100'
+                  : 'text-gray-500 dark:text-gray-400'
+              "
+            >
+              <input v-model="notify.events" type="checkbox" :value="key" />
+              {{ $t(`admin.notify.events.${key.replaceAll('.', '_')}`) }}
+            </label>
+          </div>
+        </div>
+      </FormGroup>
+      <FormGroup>
+        <FormHeading>{{ $t('form.actions') }}</FormHeading>
+        <FormPrimaryActionField type="submit" :label="$t('form.save')" />
+        <div>
+          <BaseSecondaryButton type="button" :disabled="testing" @click="test">
+            {{ $t('admin.notify.test') }}
+          </BaseSecondaryButton>
+        </div>
+        <p v-if="testResult" class="text-sm">
+          <span v-if="testResult.ok" class="text-green-600">
+            {{ $t('admin.notify.testOk') }}
+          </span>
+          <span v-else class="text-red-500">
+            {{ $t('admin.notify.testFail') }}: {{ testResult.error }}
+          </span>
+        </p>
+      </FormGroup>
+    </FormElement>
   </main>
 </template>
 
 <script setup lang="ts">
 import { levelColor } from '#shared/utils/blockrisk';
+import { NOTIFY_DEFAULT_CONFIG, NOTIFY_EVENT_KEYS } from '#shared/utils/notify';
+import type { NotifyConfigType } from '#shared/utils/notify';
 
 const { data: _data, refresh } = await useFetch(`/api/admin/general`, {
   method: 'get',
 });
 const data = toRef(_data.value);
+
+const { data: notifyData } = await useFetch(`/api/admin/notify`, {
+  method: 'get',
+});
+const notify = ref<NotifyConfigType>({
+  ...NOTIFY_DEFAULT_CONFIG,
+  events: [...NOTIFY_DEFAULT_CONFIG.events],
+});
+watchEffect(() => {
+  if (notifyData.value) {
+    notify.value = {
+      ...NOTIFY_DEFAULT_CONFIG,
+      ...notifyData.value,
+      events: [...notifyData.value.events],
+    };
+  }
+});
+
+const testing = ref(false);
+const testResult = ref<{ ok: boolean; error?: string } | null>(null);
+
+async function test() {
+  testing.value = true;
+  testResult.value = null;
+  try {
+    testResult.value = await $fetch('/api/admin/notify-test', {
+      method: 'post',
+    });
+  } catch (err) {
+    testResult.value = {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  } finally {
+    testing.value = false;
+  }
+}
+
+const _submitNotify = useSubmit(`/api/admin/notify`, { method: 'post' });
+
+function submitNotify() {
+  return _submitNotify(notify.value);
+}
 
 const { data: status, refresh: refreshStatus } = await useFetch(
   `/api/admin/block-status`,

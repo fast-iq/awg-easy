@@ -17,6 +17,7 @@ export function logAudit(
   details?: Record<string, unknown> | null
 ) {
   const ip = event ? (getRequestIP(event, { xForwardedFor: true }) ?? '') : '';
+  const ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
   void Database.audit
     .create({
       userId: user?.id ?? null,
@@ -26,7 +27,18 @@ export function logAudit(
       details: details ?? null,
       ip,
     })
+    .then(() =>
+      maybeNotify({
+        action,
+        username: user?.username ?? 'anonymous',
+        target,
+        ip,
+        ts,
+        details: details ?? null,
+      })
+    )
     .catch((err: unknown) => {
+      // audit write or notification delivery failure — log, never rethrow
       console.warn(`Audit write failed (${action}):`, err);
     });
 }

@@ -25,6 +25,11 @@ export const general = sqliteTable('general_table', {
     import('#shared/utils/blockrisk').BlockStatusType | null
   >(),
 
+  // outbound notification settings (admin form; read by server/utils/notifier)
+  notifyConfig: text('notify_config', { mode: 'json' }).$type<
+    import('#shared/utils/notify').NotifyConfigType | null
+  >(),
+
   createdAt: text('created_at')
     .notNull()
     .default(sql`(CURRENT_TIMESTAMP)`),

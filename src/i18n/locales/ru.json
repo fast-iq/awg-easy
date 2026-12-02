@@ -262,6 +262,32 @@
         "high": "Подсеть активно блокируется",
         "blocked": "ЗАБЛОКИРОВАН"
       }
+    },
+    "notify": {
+      "label": "Уведомления",
+      "desc": "Отправка выбранных событий аудита в Telegram и/или на webhook. Неудачные входы — не чаще одного сообщения в 5 минут.",
+      "enabled": "Включить уведомления",
+      "botToken": "Токен Telegram-бота",
+      "botTokenDesc": "От @BotFather, например 123456:ABC-DEF…",
+      "chatId": "Chat id Telegram",
+      "chatIdDesc": "Числовой id чата или @канал (бот должен быть участником)",
+      "webhook": "URL webhook",
+      "webhookDesc": "JSON-данные отправляются POST на каждый событие (http/https)",
+      "events": {
+        "login_failed": "Неудачный вход",
+        "login": "Вход",
+        "client_created": "Клиент добавлен",
+        "client_deleted": "Клиент удалён",
+        "user_created": "Пользователь добавлен",
+        "user_deleted": "Пользователь удалён",
+        "user_password_changed": "Пароль изменён",
+        "admin_interface_restarted": "Интерфейс перезапущен",
+        "admin_migration_imported": "Импорт миграции",
+        "monitor_block_status_changed": "Смена статуса блокировки"
+      },
+      "test": "Отправить тест",
+      "testOk": "Тест доставлен",
+      "testFail": "Тест не прошёл"
     }
   },
   "zod": {
@@ -318,7 +344,10 @@
     "address": "IP‑адрес",
     "dns": "DNS",
     "allowedIps": "Разрешённые IP",
-    "file": "Файл"
+    "file": "Файл",
+    "notify": {
+      "webhookUrl": "URL webhook должен быть корректным http(s) адресом"
+    }
   },
   "hooks": {
     "preUp": "PreUp",

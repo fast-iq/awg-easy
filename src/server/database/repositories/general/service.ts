@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { general } from './schema';
 import type { GeneralUpdateType } from './types';
 import type { BlockStatusType } from '#shared/utils/blockrisk';
+import type { NotifyConfigType } from '#shared/utils/notify';
 import type { DBType } from '#db/sqlite';
 
 function createPreparedStatement(db: DBType) {
@@ -62,6 +63,21 @@ function createPreparedStatement(db: DBType) {
         ) as never as BlockStatusType | null,
       })
       .prepare(),
+    getNotifyConfig: db.query.general
+      .findFirst({
+        columns: {
+          notifyConfig: true,
+        },
+      })
+      .prepare(),
+    updateNotifyConfig: db
+      .update(general)
+      .set({
+        notifyConfig: sql.placeholder(
+          'notifyConfig'
+        ) as never as NotifyConfigType | null,
+      })
+      .prepare(),
   };
 }
 
@@ -100,6 +116,18 @@ export class GeneralService {
   setBlockMonitor(status: BlockStatusType | null) {
     return this.#statements.updateBlockMonitor.execute({
       blockMonitor: status,
+    });
+  }
+
+  /** outbound notification settings (null until the admin saves them) */
+  async getNotifyConfig() {
+    const result = await this.#statements.getNotifyConfig.execute();
+    return result?.notifyConfig ?? null;
+  }
+
+  setNotifyConfig(config: NotifyConfigType | null) {
+    return this.#statements.updateNotifyConfig.execute({
+      notifyConfig: config,
     });
   }
 

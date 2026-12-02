@@ -262,6 +262,32 @@
         "high": "Range actively blocked",
         "blocked": "BLOCKED"
       }
+    },
+    "notify": {
+      "label": "Notifications",
+      "desc": "Push selected audit events to Telegram and/or a generic webhook. Failed logins are rate-limited to one message per 5 minutes.",
+      "enabled": "Enable notifications",
+      "botToken": "Telegram bot token",
+      "botTokenDesc": "From @BotFather, e.g. 123456:ABC-DEF…",
+      "chatId": "Telegram chat id",
+      "chatIdDesc": "Numeric chat id or @channelname (bot must be a member)",
+      "webhook": "Webhook URL",
+      "webhookDesc": "JSON payload POSTed on each event (http/https)",
+      "events": {
+        "login_failed": "Failed login",
+        "login": "Login",
+        "client_created": "Client added",
+        "client_deleted": "Client deleted",
+        "user_created": "User added",
+        "user_deleted": "User deleted",
+        "user_password_changed": "Password changed",
+        "admin_interface_restarted": "Interface restarted",
+        "admin_migration_imported": "Migration imported",
+        "monitor_block_status_changed": "Block status changed"
+      },
+      "test": "Send test",
+      "testOk": "Test delivered",
+      "testFail": "Test failed"
     }
   },
   "zod": {
@@ -318,7 +344,10 @@
     "address": "IP Address",
     "dns": "DNS",
     "allowedIps": "Allowed IPs",
-    "file": "File"
+    "file": "File",
+    "notify": {
+      "webhookUrl": "Webhook URL must be a valid http(s) URL"
+    }
   },
   "hooks": {
     "preUp": "PreUp",
