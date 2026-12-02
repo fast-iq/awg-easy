@@ -220,6 +220,10 @@ COPY --from=kernel_module_builder /build/kernel_version.txt /etc/amneziawg-kerne
 
 # Install Linux packages
 
+# Refresh base packages first: openssl fixes land in the Alpine repository
+# before node:24-alpine is rebuilt, and the Trivy gate blocks fixed CVEs.
+RUN apk upgrade --no-cache
+
 RUN apk add --no-cache \
 
     dpkg \

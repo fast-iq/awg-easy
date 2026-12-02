@@ -1,11 +1,22 @@
 # pnpm 12 не читает поле `pnpm` в package.json — настройки здесь.
 overrides:
   rollup: 4.50.0
-  tar@7.5.1: '>=7.5.21'
+  # node-tar DoS/sync-hang (CVE-2026-140252, HIGH в образе). Единственный
+  # pnpm-консюмер — @mapbox/node-pre-gyp (nitropack build-chain); его скрипты
+  # не исполняются (allowBuilds: false), рантайм-кода нет → мажор 7→8 безопасен.
+  # Селектор по ЗАПРОСУ (^7.5.1), не по разрешённой версии (см. урок ws выше)
+  tar@7.5.1: '>=8.0.0'
   h3@1.15.4: '>=1.15.6'
   defu@6.1.4: '>=6.1.7'
   flatted@3.3.3: '>=3.4.0'
-  ws@8.18.3: '>=8.21.0'
+  # ws DoS через неограниченный pong (CVE-2026-140009, Trivy HIGH в образе).
+  # Глобальный ключ: в дереве одна ветка ws (все консюмеры на ^8.x — see lockfile);
+  # версионные селекторы (ws@8.18.3, ws@8.21.3) матчат только точные requests
+  # и не переписывали уже залоченную 8.21.3
+  ws: '>=8.23.0'
+  # cross-spawn: command injection на Windows batch (critical audit, devtools-цепочка).
+  # Жёстко <8: 8.x — мажор (паттерн brace-expansion из п.37)
+  cross-spawn@7.0.6: '>=7.1.0 <8'
   koa@2.16.3: '>=2.16.4'
   source-map-js: ^1.2.2
   # esbuild-kit (через drizzle-kit) тащит esbuild 0.18.20 — Dependabot GHSA dev-server CVE; бьём точечно по версии

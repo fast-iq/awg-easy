@@ -172,9 +172,10 @@ const { data: _data, refresh } = await useFetch(`/api/admin/general`, {
 });
 const data = toRef(_data.value);
 
-const { data: notifyData } = await useFetch(`/api/admin/notify`, {
-  method: 'get',
-});
+const { data: notifyData, refresh: refreshNotify } = await useFetch(
+  `/api/admin/notify`,
+  { method: 'get' }
+);
 const notify = ref<NotifyConfigType>({
   ...NOTIFY_DEFAULT_CONFIG,
   events: [...NOTIFY_DEFAULT_CONFIG.events],
@@ -209,10 +210,25 @@ async function test() {
   }
 }
 
-const _submitNotify = useSubmit(`/api/admin/notify`, { method: 'post' });
+const _submitNotify = useSubmit(
+  `/api/admin/notify`,
+  { method: 'post' },
+  { revert: revertNotify }
+);
 
 function submitNotify() {
   return _submitNotify(notify.value);
+}
+
+async function revertNotify() {
+  await refreshNotify();
+  if (notifyData.value) {
+    notify.value = {
+      ...NOTIFY_DEFAULT_CONFIG,
+      ...notifyData.value,
+      events: [...notifyData.value.events],
+    };
+  }
 }
 
 const { data: status, refresh: refreshStatus } = await useFetch(
