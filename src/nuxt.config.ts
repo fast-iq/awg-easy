@@ -131,14 +131,19 @@ export default defineNuxtConfig({
     // Security headers (ZAP baseline triage). routeRules cover pages AND
     // /api responses. CSP notes: everything is same-origin by design;
     // 'unsafe-inline' for styles is required by inline style attributes
-    // (transitions, ApexCharts); scripts are strictly self (Nuxt emits
-    // external module scripts only). connect-src 'self' keeps the SSE
-    // stream and /_i18n message loads working.
+    // (transitions, ApexCharts); 'unsafe-inline' for scripts is REQUIRED:
+    // Nuxt SSR injects inline scripts (the window.__NUXT__ payload and the
+    // importmap). A strict script-src 'self' blocks them — the entry then
+    // dies on "Cannot read properties of undefined (reading 'app')" and the
+    // whole UI loses hydration (lang/theme/menu dead). Payload content is
+    // devalue-serialized JSON, not attacker-controlled HTML. Proper nonce
+    // (nitro.csp) is the future tightening step. connect-src 'self' keeps
+    // the SSE stream and /_i18n message loads working.
     routeRules: {
       '/**': {
         headers: {
           'Content-Security-Policy':
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
           'X-Content-Type-Options': 'nosniff',
           'X-Frame-Options': 'SAMEORIGIN',
           'Referrer-Policy': 'strict-origin-when-cross-origin',
