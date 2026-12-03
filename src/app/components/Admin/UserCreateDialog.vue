@@ -15,7 +15,7 @@
           autocomplete="new-password"
           :label="$t('general.password')"
         />
-        <div class="flex items-center gap-2">
+        <div class="col-span-2 flex items-center gap-2">
           <FormLabel for="create-user-role">
             {{ $t('admin.users.role') }}
           </FormLabel>

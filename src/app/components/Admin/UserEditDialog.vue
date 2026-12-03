@@ -14,7 +14,7 @@
           v-model="email"
           :label="$t('admin.users.email')"
         />
-        <div class="flex items-center gap-2">
+        <div class="col-span-2 flex items-center gap-2">
           <FormLabel for="edit-user-role">
             {{ $t('admin.users.role') }}
           </FormLabel>
@@ -42,7 +42,7 @@
           autocomplete="new-password"
           :label="$t('admin.users.newPassword')"
         />
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="col-span-2 text-sm text-gray-500 dark:text-gray-400">
           {{ $t('admin.users.newPasswordDesc') }}
         </p>
       </FormGroup>
