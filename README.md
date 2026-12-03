@@ -4,26 +4,25 @@
 
 > [!IMPORTANT]
 >
-> The container does not use the Go implementation! It is mandatory to install the AmneziaWG kernel module on the host system.
+> Since v15.2+ the image **bundles [amneziawg-go](https://github.com/amnezia-vpn/amneziawg-go)** (userspace implementation of the AmneziaWG protocol). Obfuscation (Jc/Jmin/Jmax, S1/S2, H1–H4, I1–I5) works out of the box **without a kernel module** — just make sure `/dev/net/tun` is available and passed into the container (`devices: - /dev/net/tun:/dev/net/tun`, as in the shipped compose files / `install.sh`).
 >
-> Instructions for installing the module: [amneziawg-linux-kernel-module](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module)
+> Selection order at startup: **amneziawg kernel module → amneziawg-go (userspace) → plain WireGuard**. The kernel module is optional (slightly better performance), install it only if you want it: [amneziawg-linux-kernel-module](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module), instructions for Ubuntu 24.x: [ubuntu24 guide](docs/content/guides/ubuntu24.md).
 >
-> Instructions for the correct installation of the module on Ubuntu 24.x and higher: [amneziawg-linux-kernel-module for Ubuntu 24.x](docs/content/guides/ubuntu24.md)
+> Note: switching a running server to AmneziaWG mode (module or userspace) requires clients to **re-download their configs** and use an AmneziaWG client app.
 
 > [!IMPORTANT]
 >
-> Контейнер не использует реализацию на Go! Для работы обязательно требуется установить модуль ядра AmneziaWG на хост-систему.
+> С версии v15.2+ в образ встроена **userspace-реализация AmneziaWG (amneziawg-go)** — обфускация работает **без модуля ядра**, нужен только доступ к `/dev/net/tun` (в комплектных compose-файлах и `install.sh` он уже проброшен).
 >
-> Инструкция по установке модуля: [amneziawg-linux-kernel-module](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module)
+> Порядок выбора при старте: **модуль ядра amneziawg → amneziawg-go (userspace) → чистый WireGuard**. Модуль ядра опционален (чуть быстрее), инструкции: [amneziawg-linux-kernel-module](https://github.com/amnezia-vpn/amneziawg-linux-kernel-module) и [ubuntu24 guide](docs/content/guides/ubuntu24ru.md).
 >
-> Инструкция по правильной установке модуля на Ubuntu 24.x и выше: [amneziawg-linux-kernel-module for Ubuntu 24.x](docs/content/guides/ubuntu24ru.md)
+> Важно: после перевода сервера в AmneziaWG-режим клиенты нужно **перекачать** (старые конфиги без Jc/H1–H4 не подключатся) и использовать приложение AmneziaWG.
 
 [![Build & Publish latest Image](https://github.com/fast-iq/awg-easy/actions/workflows/deploy.yml/badge.svg?branch=production)](https://github.com/fast-iq/awg-easy/actions/workflows/deploy.yml)
 [![Lint](https://github.com/fast-iq/awg-easy/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/fast-iq/awg-easy/actions/workflows/lint.yml)
 [![GitHub Stars](https://img.shields.io/github/stars/fast-iq/awg-easy)](https://github.com/fast-iq/awg-easy/stargazers)
 [![License](https://img.shields.io/github/license/fast-iq/awg-easy)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/fast-iq/awg-easy)](https://github.com/fast-iq/awg-easy/releases/latest)
-[![Image Pulls](https://img.shields.io/badge/image_pulls-12M+-blue)](https://github.com/fast-iq/awg-easy/pkgs/container/awg-easy)
 
 You have found the easiest way to install & manage AmneziaWG on any Linux host!
 
@@ -31,31 +30,32 @@ You have found the easiest way to install & manage AmneziaWG on any Linux host!
 [![awg-easy Screenshot](./assets/screenshot.png "awg-easy Screenshot")](./assets/screenshot.png "awg-easy Screenshot")
 [![awg-easy Screenshot2](./assets/screenshot2.png "awg-easy Screenshot2")](./assets/screenshot2.png "awg-easy Screenshot2")
 
-## AmneziaWG Support 
+## AmneziaWG Support
 - AmneziaWG obfuscation parameters support (Jc, Jmin, Jmax, S1-S4, H1-H4, I1-I5, J1-J3, Itime)
 - Parameter constraints validation and random generation on first run, every install will be unique
+- Kernel module **or** built-in `amneziawg-go` userspace fallback — obfuscation works on hosts without the module (`/dev/net/tun` required)
 - Adaptive UI theme that detects AmneziaWG vs WireGuard and switches branding accordingly
-- Automatic fallback to standard WireGuard when AmneziaWG kernel module is not available
+- Fallback to standard WireGuard only when both the module and userspace binary are unusable
 
 This project is a fork of [wg-easy](https://github.com/wg-easy/wg-easy)
 
 ## Features
 - All-in-one: AmneziaWG + Web UI.
-- Easy installation, simple to use.
+- Easy installation, simple to use — incl. one-command installer `install.sh` for a bare Debian 13 / Ubuntu host.
 - List, create, edit, delete, enable & disable clients.
 - Show a client's QR code.
 - Download a client's configuration file.
 - Statistics for which clients are connected.
-- Tx/Rx charts for each connected client.
-- Gravatar support.
-- Automatic Light / Dark Mode
-- Multilanguage Support
-- One Time Links
-- Client Expiration
-- Prometheus metrics support
-- IPv6 support
-- CIDR support
-- 2FA support
+- Tx/Rx charts for each connected client, persistent per-client traffic totals.
+- Site-to-site: route whole LANs behind a client (`serverAllowedIps` + automatic routes), see [guide](docs/content/guides/site-to-site.md).
+- Multiple admin/user accounts with role-based permissions (2FA support).
+- Audit log of every action + Telegram / generic-webhook notifications on chosen events.
+- Server IP block-risk monitor (registry-based, per /24) with an in-UI dashboard.
+- One-click database backup download.
+- One Time Links, client expiration, Gravatar support.
+- Prometheus + JSON metrics support.
+- IPv6 support, CIDR support.
+- Automatic Light / Dark Mode, Multilanguage Support (15 locales: English, Русский, 简体中文 and others).
 
 > [!NOTE]
 > To better manage documentation for this project, it has its own site here: [https://fast-iq.github.io/awg-easy/latest](https://fast-iq.github.io/awg-easy/latest)
@@ -72,46 +72,36 @@ This project is a fork of [wg-easy](https://github.com/wg-easy/wg-easy)
 
 ## Installation
 
-This is a quick start guide to get you up and running with AmneziaWG Easy.
+Two release channels: `ghcr.io/fast-iq/awg-easy:edge` — built on every merge to `main` (recommended, always current), `:latest` — published on version releases only. Images are built for `linux/amd64` and `linux/arm64` (no 32-bit ARM).
 
-For a more detailed installation guide, please refer to the [Getting Started](https://fast-iq.github.io/awg-easy/latest/getting-started/) page.
+### One-command install (recommended)
 
-### 1. Install Docker
-
-If you haven't installed Docker yet, install it by running as root:
+On a bare **Debian 13 / Ubuntu** host (amd64/arm64), as root:
 
 ```shell
-curl -sSL https://get.docker.com | sh
-exit
+curl -fsSL https://raw.githubusercontent.com/fast-iq/awg-easy/main/install.sh | sudo bash
 ```
 
-And log in again.
+The installer is idempotent — re-running it updates the container. It detects OS/architecture, installs Docker + Compose, upgrades packages (skip with `--no-upgrade`), enables IP forwarding, opens UFW ports if the firewall is active, writes the compose file to `/etc/docker/containers/awg-easy` (an existing file with your edits is kept), passes `/dev/net/tun` for userspace AmneziaWG and runs a health check against the Web UI when done. Flags: `--build` (build the image from a checkout instead of pulling), `--tag edge|latest|<tag>`, `--dir <compose-dir>`.
 
-### 2. Run AmneziaWG Easy
+The panel listens on port **51821** (plain HTTP by default — the installer sets `INSECURE=true` so sessions work without TLS). Put a TLS reverse proxy (Caddy/Traefik) in front for internet-facing deployments and set `INSECURE=false` — see the [reverse-proxy docs](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/basic-installation/#setup-reverse-proxy); without a proxy, follow the [reverse-proxyless guide](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/reverse-proxyless/).
 
-The easiest way to run AmneziaWG Easy is with Docker Compose.
+### Manual Docker Compose install
 
-Just follow [these steps](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/basic-installation/) in the detailed documentation.
+1. Install Docker if needed: `curl -sSL https://get.docker.com | sh`
+2. Follow the detailed [Basic Installation](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/basic-installation/) guide (compose file incl. `devices: /dev/net/tun`).
 
 You can also install AmneziaWG Easy with the [docker run command](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/docker-run/) or via [podman](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/podman-nft/).
 
-Now [setup a reverse proxy](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/basic-installation/#setup-reverse-proxy) to be able to access the Web UI securely from the internet. This step is optional, just make sure to follow the guide [here](https://fast-iq.github.io/awg-easy/latest/examples/tutorials/reverse-proxyless/) if you decide not to do it.
+## Repository layout & development
 
-## Donate
-
-Are you enjoying this project? Consider donating.
-
-Founder: [Buy Emile a beer!](https://github.com/sponsors/WeeJeWel) 🍻
-
-Maintainer: [Buy kaaax0815 a coffee!](https://github.com/sponsors/kaaax0815) ☕
-
-## Development
+The app lives in [`src/`](https://github.com/fast-iq/awg-easy/tree/main/src) (Nuxt 3 + Vue 3 + Tailwind CSS 4 + Pinia + Drizzle ORM/libSQL); docs live in [`docs/`](https://github.com/fast-iq/awg-easy/tree/main/docs) (mkdocs). Root `package.json` only wires dev shortcuts.
 
 ### Prerequisites
 
 - Docker
-- Node LTS & corepack enabled
-- Visual Studio Code
+- Node.js **24** with corepack enabled (`pnpm@12` is pinned via `packageManager`)
+- Visual Studio Code (optional)
 
 ### Dev Server
 
@@ -120,6 +110,16 @@ This starts the development server with docker
 ```shell
 pnpm dev
 ```
+
+### Checks (run inside `src/`)
+
+| Command | Purpose |
+|---|---|
+| `pnpm typecheck` | nuxt typecheck (vue-tsc) |
+| `pnpm lint` | eslint |
+| `pnpm format:check` / `pnpm format` | prettier |
+| `pnpm test` / `pnpm test:coverage` | vitest (+ coverage gate) |
+| `pnpm check:all` | typecheck + lint + format + build |
 
 ### Update Auto Imports
 
@@ -138,6 +138,14 @@ This starts the cli with docker
 ```shell
 pnpm cli:dev
 ```
+
+## Donate
+
+Are you enjoying this project? Consider donating.
+
+Founder of wg-easy: [Buy Emile a beer!](https://github.com/sponsors/WeeJeWel) 🍻
+
+Previous awg-easy maintainer: [Buy kaaax0815 a coffee!](https://github.com/sponsors/kaaax0815) ☕
 
 ## License
 
