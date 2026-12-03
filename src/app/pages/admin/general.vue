@@ -91,7 +91,7 @@
     <FormElement class="mt-6" @submit.prevent="submitNotify">
       <FormGroup>
         <FormHeading>{{ $t('admin.notify.label') }}</FormHeading>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="col-span-2 text-sm text-gray-500 dark:text-gray-400">
           {{ $t('admin.notify.desc') }}
         </p>
         <FormSwitchField
@@ -117,7 +117,7 @@
           :label="$t('admin.notify.webhook')"
           :description="$t('admin.notify.webhookDesc')"
         />
-        <div>
+        <div class="col-span-2">
           <p class="mb-2 text-sm font-medium">
             {{ $t('admin.notify.events') }}
           </p>
@@ -141,12 +141,12 @@
       <FormGroup>
         <FormHeading>{{ $t('form.actions') }}</FormHeading>
         <FormPrimaryActionField type="submit" :label="$t('form.save')" />
-        <div>
+        <div class="col-span-2">
           <BaseSecondaryButton type="button" :disabled="testing" @click="test">
             {{ $t('admin.notify.test') }}
           </BaseSecondaryButton>
         </div>
-        <p v-if="testResult" class="text-sm">
+        <p v-if="testResult" class="col-span-2 text-sm">
           <span v-if="testResult.ok" class="text-green-600">
             {{ $t('admin.notify.testOk') }}
           </span>
