@@ -14,11 +14,28 @@ CVE-2026-109869
 # undici TLS renegotiation DoS (base-image npm; same class as above)
 CVE-2026-87018
 
-# node-tar advisory batch (npm-internal tar@7.5.22 under
-# usr/local/lib/node_modules/npm — base image node:24-alpine, never executed
-# by app code; the APP tree is clean — pnpm override bumps tar to 8.0.5).
-# Aquasec/NVD keeps minting new CVE IDs for this one advisory batch daily
-# (140230-140252 so far) — one regex for the batch instead of per-ID churn.
-# Clears itself on the next node:24-alpine refresh. .trivyignore lines are
-# regexes (trivy docs).
-^CVE-2026-1402[3-5][0-9]$
+# node-tar advisory batch (npm-internal tar@7.5.22 in base image node:24-alpine;
+# app tree is clean — pnpm override ships tar 8.0.5). NVD mints extra IDs for
+# this batch from time to time (last: 140230/140231 on 2026-12-03). NOTE: regex
+# lines are NOT honored by our trivy 0.76.2 --ignorefile (empirical, run of
+# 2026-12-03: ^CVE-2026-1402[3-5][0-9]$ matched nothing) — keep EXPLICIT IDs.
+# Clears itself on the next node:24-alpine refresh.
+CVE-2026-140230
+CVE-2026-140231
+CVE-2026-140234
+CVE-2026-140235
+CVE-2026-140236
+CVE-2026-140238
+CVE-2026-140239
+CVE-2026-140240
+CVE-2026-140241
+CVE-2026-140242
+CVE-2026-140244
+CVE-2026-140245
+CVE-2026-140246
+CVE-2026-140247
+CVE-2026-140248
+CVE-2026-140249
+CVE-2026-140250
+CVE-2026-140251
+CVE-2026-140252
