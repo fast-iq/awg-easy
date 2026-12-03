@@ -268,9 +268,9 @@
       "desc": "Push selected audit events to Telegram and/or a generic webhook. Failed logins are rate-limited to one message per 5 minutes.",
       "enabled": "Enable notifications",
       "botToken": "Telegram bot token",
-      "botTokenDesc": "From @BotFather, e.g. 123456:ABC-DEF…",
+      "botTokenDesc": "From {'@'}BotFather, e.g. 123456:ABC-DEF…",
       "chatId": "Telegram chat id",
-      "chatIdDesc": "Numeric chat id or @channelname (bot must be a member)",
+      "chatIdDesc": "Numeric chat id or {'@'}channelname (bot must be a member)",
       "webhook": "Webhook URL",
       "webhookDesc": "JSON payload POSTed on each event (http/https)",
       "events": {

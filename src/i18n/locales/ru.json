@@ -268,9 +268,9 @@
       "desc": "Отправка выбранных событий аудита в Telegram и/или на webhook. Неудачные входы — не чаще одного сообщения в 5 минут.",
       "enabled": "Включить уведомления",
       "botToken": "Токен Telegram-бота",
-      "botTokenDesc": "От @BotFather, например 123456:ABC-DEF…",
+      "botTokenDesc": "От {'@'}BotFather, например 123456:ABC-DEF…",
       "chatId": "Chat id Telegram",
-      "chatIdDesc": "Числовой id чата или @канал (бот должен быть участником)",
+      "chatIdDesc": "Числовой id чата или {'@'}канал (бот должен быть участником)",
       "webhook": "URL webhook",
       "webhookDesc": "JSON-данные отправляются POST на каждый событие (http/https)",
       "events": {

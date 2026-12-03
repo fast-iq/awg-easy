@@ -264,9 +264,9 @@
       "desc": "将选定的审计事件推送到 Telegram 和/或通用 webhook。登录失败每 5 分钟最多一条。",
       "enabled": "启用通知",
       "botToken": "Telegram 机器人令牌",
-      "botTokenDesc": "来自 @BotFather，例如 123456:ABC-DEF…",
+      "botTokenDesc": "来自 {'@'}BotFather，例如 123456:ABC-DEF…",
       "chatId": "Telegram 聊天 ID",
-      "chatIdDesc": "数字聊天 ID 或 @频道名（机器人需为成员）",
+      "chatIdDesc": "数字聊天 ID 或 {'@'}频道名（机器人需为成员）",
       "webhook": "Webhook URL",
       "webhookDesc": "每个事件以 JSON POST 发送（http/https）",
       "events": {
