@@ -96,6 +96,8 @@
     "enabled": "已启用",
     "address": "IP地址",
     "serverAllowedIps": "服务端允许的IP",
+    "firewallIps": "防火墙允许的IP",
+    "firewallIpsDesc": "启用按客户端防火墙时应用的服务器端 iptables 允许列表。留空 = 使用允许的IP。格式：IP、CIDR、IP:端口、[IPv6]:端口，可选 /tcp 或 /udp。",
     "otlDesc": "生成一次性使用的短链接配置",
     "permanent": "永久有效",
     "createdOn": "创建于 ",
@@ -185,7 +187,11 @@
       "restart": "重启接口",
       "restartDesc": "重新启动WireGuard接口",
       "restartWarn": "确定要重启接口吗？这将断开所有客户端的连接。",
-      "restartSuccess": "接口重启成功"
+      "restartSuccess": "接口重启成功",
+      "firewall": "客户端防火墙",
+      "firewallDesc": "服务器端 iptables 过滤，客户端无法绕过（实验性功能）。每次保存时重建规则；site-to-site 子网的回复包自动允许。",
+      "firewallEnable": "启用按客户端防火墙过滤",
+      "firewallSuccess": "防火墙设置已更新"
     },
     "introText": "欢迎使用管理控制台。\n\n您可以在这里管理通用设置、网络配置、接口配置和钩子脚本。\n\n请从侧边栏选择一个功能模块开始。",
     "users": {
@@ -304,7 +310,9 @@
       "expiresAt": "过期时间",
       "address4": "IPv4地址",
       "address6": "IPv6地址",
-      "serverAllowedIps": "服务端允许的IP"
+      "serverAllowedIps": "服务端允许的IP",
+      "firewallIps": "防火墙允许的IP必须是有效的 IP、CIDR 或 IP:端口 条目列表",
+      "firewallIpsInvalid": "每个条目必须是 IP、CIDR、IP:端口 或 [IPv6]:端口，可选 /tcp 或 /udp"
     },
     "user": {
       "username": "用户名",

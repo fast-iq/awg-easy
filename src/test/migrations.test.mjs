@@ -19,6 +19,7 @@ const files = [
   '0004_naive_wallow.sql',
   '0005_sudden_mister_sinister.sql',
   '0006_black_revanche.sql',
+  '0007_add_firewall_filtering.sql',
 ];
 
 function applyAll() {
@@ -67,6 +68,21 @@ test('0002 adds auto_delete_expired_clients default false', () => {
     .prepare('SELECT auto_delete_expired_clients AS v FROM general_table')
     .get();
   expect(Number(row.v)).toBe(0);
+  db.close();
+});
+
+test('0007 adds per-client firewall columns (upstream #2418)', () => {
+  const db = applyAll();
+  const ifCols = db
+    .prepare('PRAGMA table_info(interfaces_table)')
+    .all()
+    .map((c) => c.name);
+  const clCols = db
+    .prepare('PRAGMA table_info(clients_table)')
+    .all()
+    .map((c) => c.name);
+  expect(ifCols).toContain('firewall_enabled');
+  expect(clCols).toContain('firewall_ips');
   db.close();
 });
 

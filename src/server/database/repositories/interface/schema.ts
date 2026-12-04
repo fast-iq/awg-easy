@@ -15,6 +15,10 @@ export const wgInterface = sqliteTable('interfaces_table', {
   mtu: int().notNull(),
   // does nothing yet
   enabled: int({ mode: 'boolean' }).notNull(),
+  // Per-client iptables filtering (upstream wg-easy #2418)
+  firewallEnabled: int('firewall_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(false),
   // AmneziaWG obfuscation parameters (AWG 1.0)
   // Defaults within recommended ranges from Amnezia docs
   jc: int().notNull().default(8), // Recommended: 4-12

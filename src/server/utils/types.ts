@@ -103,6 +103,53 @@ export const AllowedIpsSchema = z
   .array(AllowedIpEntrySchema, { message: t('zod.allowedIps') })
   .min(1, { message: t('zod.allowedIps') });
 
+// Per-client firewall entries (upstream #2418): IP, CIDR, IP:port,
+// [IPv6]:port, each optionally suffixed with /tcp or /udp. These values
+// reach iptables arguments, so the format is checked strictly.
+const FirewallIpEntrySchema = z
+  .string({ message: t('zod.client.firewallIps') })
+  .refine(
+    (entry) => {
+      const hasProto = /\/(tcp|udp)$/i.test(entry);
+      const stripped = entry.replace(/\/(tcp|udp)$/i, '');
+
+      // /tcp and /udp are only meaningful together with a port
+      if (hasProto && !/:\d+$/.test(stripped)) {
+        return false;
+      }
+
+      // plain IP or CIDR
+      if (isIP(stripped) !== 0 || isCidr(stripped) !== 0) {
+        return true;
+      }
+
+      // bracketed IPv6 without port: [::1]
+      const bracketed = stripped.match(/^\[(.+)\]$/);
+      if (bracketed && bracketed[1]) {
+        return isIP(bracketed[1]) !== 0 || isCidr(bracketed[1]) !== 0;
+      }
+
+      // IP:port (IPv4:port or [IPv6]:port)
+      const withPort = stripped.match(/^(.+):(\d+)$/);
+      if (withPort && withPort[1] && withPort[2]) {
+        const cleanIp = withPort[1].replace(/^\[|\]$/g, '');
+        const port = Number.parseInt(withPort[2], 10);
+        return (
+          (isIP(cleanIp) !== 0 || isCidr(cleanIp) !== 0) &&
+          port >= 1 &&
+          port <= 65535
+        );
+      }
+
+      return false;
+    },
+    { message: t('zod.client.firewallIpsInvalid') }
+  );
+
+export const FirewallIpsSchema = z.array(FirewallIpEntrySchema, {
+  message: t('zod.client.firewallIps'),
+});
+
 export const FileSchema = z.object({
   file: z.string({ message: t('zod.file') }),
 });

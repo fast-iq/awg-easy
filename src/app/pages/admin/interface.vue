@@ -154,6 +154,20 @@
           description="Interval time parameter in seconds (0-2147483647, Windows: must be 0)"
         />
       </FormGroup>
+      <FormGroup v-if="data">
+        <FormHeading :description="$t('admin.interface.firewallDesc')">
+          {{ $t('admin.interface.firewall') }}
+        </FormHeading>
+        <label class="col-span-2 flex items-center gap-2 text-sm">
+          <input
+            v-model="data.firewallEnabled"
+            type="checkbox"
+            class="h-4 w-4"
+            @change="toggleFirewall"
+          />
+          {{ $t('admin.interface.firewallEnable') }}
+        </label>
+      </FormGroup>
       <FormGroup>
         <FormHeading>{{ $t('form.actions') }}</FormHeading>
         <FormPrimaryActionField type="submit" :label="$t('form.save')" />
@@ -256,5 +270,22 @@ const _restartInterface = useSubmit(
 
 async function restartInterface() {
   await _restartInterface(undefined);
+}
+
+// per-client firewall toggle (upstream wg-easy #2418)
+const _toggleFirewall = useSubmit(
+  `/api/admin/interface/firewall`,
+  {
+    method: 'post',
+  },
+  {
+    revert,
+    successMsg: t('admin.interface.firewallSuccess'),
+  }
+);
+
+async function toggleFirewall() {
+  if (!data.value) return;
+  await _toggleFirewall({ enabled: data.value.firewallEnabled });
 }
 </script>

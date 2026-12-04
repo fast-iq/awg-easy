@@ -96,6 +96,8 @@
     "enabled": "Enabled",
     "address": "Address",
     "serverAllowedIps": "Server Allowed IPs",
+    "firewallIps": "Firewall Allowed IPs",
+    "firewallIpsDesc": "Server-side iptables allow-list applied when the per-client firewall is enabled. Empty = use Allowed IPs. Formats: IP, CIDR, IP:port, [IPv6]:port, optional /tcp or /udp.",
     "otlDesc": "Generate short one time link",
     "permanent": "Permanent",
     "createdOn": "Created on ",
@@ -189,7 +191,11 @@
       "restart": "Restart Interface",
       "restartDesc": "Restart the AmneziaWG interface",
       "restartWarn": "Are you sure to restart the interface? This will disconnect all clients.",
-      "restartSuccess": "Interface restarted"
+      "restartSuccess": "Interface restarted",
+      "firewall": "Per-Client Firewall",
+      "firewallDesc": "Server-side iptables filtering that clients cannot bypass (experimental). Rules rebuild on every save; reply packets for site-to-site subnets are allowed automatically.",
+      "firewallEnable": "Enable per-client firewall filtering",
+      "firewallSuccess": "Firewall setting updated"
     },
     "introText": "Welcome to the admin panel.\n\nHere you can manage the general settings, the configuration, the interface settings and the hooks.\n\nStart by choosing one of the sections in the sidebar.",
     "users": {
@@ -308,7 +314,9 @@
       "expiresAt": "Expires At",
       "address4": "IPv4 Address",
       "address6": "IPv6 Address",
-      "serverAllowedIps": "Server Allowed IPs"
+      "serverAllowedIps": "Server Allowed IPs",
+      "firewallIps": "Firewall Allowed IPs must be a list of valid IP, CIDR or IP:port entries",
+      "firewallIpsInvalid": "Each entry must be an IP, CIDR, IP:port or [IPv6]:port, optionally with /tcp or /udp"
     },
     "user": {
       "username": "Username",

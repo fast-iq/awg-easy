@@ -34,6 +34,8 @@ export const client = sqliteTable('clients_table', {
   serverAllowedIps: text('server_allowed_ips', { mode: 'json' })
     .$type<string[]>()
     .notNull(),
+  // Server-enforced firewall allow-list (null/empty = fall back to allowedIps)
+  firewallIps: text('firewall_ips', { mode: 'json' }).$type<string[] | null>(),
   persistentKeepalive: int('persistent_keepalive').notNull(),
   mtu: int().notNull(),
   dns: text({ mode: 'json' }).$type<string[]>(),

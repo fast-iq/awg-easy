@@ -59,9 +59,30 @@ class WireGuard {
       await this.#saveWireguardConfig(wgInterface);
       await this.#syncWireguardConfig(wgInterface);
       await this.#ensureSiteRoutes(wgInterface);
+      await this.#applyFirewallRules(wgInterface);
     });
     this.#saveConfigLock = run.catch(() => {});
     return run;
+  }
+
+  /**
+   * Rebuild per-client iptables rules from current DB state (upstream #2418).
+   * No-op cheap when the feature is off (removeFiltering swallows errors).
+   */
+  async #applyFirewallRules(wgInterface: InterfaceType) {
+    try {
+      const clients = await Database.clients.getAll();
+      const userConfig = await Database.userConfigs.get();
+      await firewall.rebuildRules(
+        wgInterface,
+        clients,
+        userConfig,
+        !WG_ENV.DISABLE_IPV6
+      );
+    } catch (err) {
+      // firewall misconfiguration must not fail the config save itself
+      console.error('Failed to apply per-client firewall rules:', err);
+    }
   }
 
   /**
@@ -301,6 +322,22 @@ class WireGuard {
     });
     await this.#syncWireguardConfig(wgInterface);
     WG_DEBUG(`Wireguard Interface ${wgInterface.name} started successfully.`);
+
+    // Per-client firewall: self-disable with a clear log when the kernel
+    // tooling is missing, then apply rules from DB state (upstream #2418).
+    if (wgInterface.firewallEnabled) {
+      const iptablesAvailable = await firewall.isAvailable(
+        !WG_ENV.DISABLE_IPV6
+      );
+      if (!iptablesAvailable) {
+        console.warn(
+          'Per-Client Firewall is enabled but iptables/ip6tables are not available. Disabling the firewall feature. Install iptables (nf_tables backend is fine) to use it.'
+        );
+        await Database.interfaces.setFirewallEnabled(false);
+        wgInterface.firewallEnabled = false;
+      }
+    }
+    await this.#applyFirewallRules(wgInterface);
 
     WG_DEBUG('Starting Cron Job...');
     await this.startCronJob();
