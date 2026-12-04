@@ -22,7 +22,7 @@ function createPreparedStatement(db: DBType) {
       .onConflictDoUpdate({
         target: oneTimeLink.id,
         set: {
-          oneTimeLink: sql.placeholder('oneTimeLink'),
+          oneTimeLink: sql.placeholder('oneTimeLink') as never as string,
           expiresAt: sql.placeholder('expiresAt') as never as string,
         },
       })

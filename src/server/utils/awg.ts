@@ -136,10 +136,11 @@ export const AWG_STAMPED_FIELDS = [
  */
 export function awgStampedParamsDiffer(
   current: Partial<InterfaceType>,
-  data: Record<string, unknown>
+  data: object
 ): boolean {
+  const d = data as Record<string, unknown>;
   return AWG_STAMPED_FIELDS.some(
-    (field) => field in data && String(current[field]) !== String(data[field])
+    (field) => field in d && String(current[field]) !== String(d[field])
   );
 }
 
