@@ -4,13 +4,13 @@ title: Optional Configuration
 
 You can set these environment variables to configure the container. They are not required, but can be useful in some cases.
 
-| Env                   | Default   | Example     | Description                                      |
-| --------------------- | --------- | ----------- | ------------------------------------------------ |
-| `PORT`                | `51821`   | `6789`      | TCP port for Web UI.                             |
-| `HOST`                | `0.0.0.0` | `localhost` | IP address web UI binds to.                      |
-| `INSECURE`            | `false`   | `true`      | If access over http is allowed                   |
-| `DISABLE_IPV6`        | `false`   | `true`      | If IPv6 support should be disabled               |
-| `DISABLE_VERSION_CHECK` | `false` | `true`      | Never query GitHub for a newer release (air-gapped or blocked hosts) |
+| Env                     | Default   | Example     | Description                                                          |
+| ----------------------- | --------- | ----------- | -------------------------------------------------------------------- |
+| `PORT`                  | `51821`   | `6789`      | TCP port for Web UI.                                                 |
+| `HOST`                  | `0.0.0.0` | `localhost` | IP address web UI binds to.                                          |
+| `INSECURE`              | `false`   | `true`      | If access over http is allowed                                       |
+| `DISABLE_IPV6`          | `false`   | `true`      | If IPv6 support should be disabled                                   |
+| `DISABLE_VERSION_CHECK` | `false`   | `true`      | Never query GitHub for a newer release (air-gapped or blocked hosts) |
 
 /// note | IPv6 Caveats
 
@@ -30,7 +30,7 @@ Credentials can be read from mounted files instead of environment variables. For
 services:
     awg-easy:
         environment:
-            INIT_ENABLED: "true"
+            INIT_ENABLED: 'true'
             INIT_USERNAME: admin
             INIT_PASSWORD_FILE: /run/secrets/admin_password
         secrets:
