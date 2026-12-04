@@ -6,6 +6,15 @@ type GithubRelease = {
 };
 
 async function fetchLatestRelease() {
+  // Air-gapped or blocked deployments: report the local version as latest
+  // and keep api.github.com out of the network perimeter (upstream #2648).
+  if (WG_ENV.DISABLE_VERSION_CHECK) {
+    return {
+      version: RELEASE.replace(/^v/, ''),
+      changelog: '',
+    };
+  }
+
   try {
     const response = await $fetch<GithubRelease>(
       'https://api.github.com/repos/fast-iq/awg-easy/releases/latest',

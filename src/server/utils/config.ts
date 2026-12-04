@@ -21,6 +21,8 @@ export const WG_ENV = {
   PORT: assertEnv('PORT'),
   /** If IPv6 should be disabled */
   DISABLE_IPV6: process.env.DISABLE_IPV6 === 'true',
+  /** Never query GitHub for the latest release (air-gapped / blocked hosts) */
+  DISABLE_VERSION_CHECK: process.env.DISABLE_VERSION_CHECK === 'true',
   /** Override automatic detection */
   OVERRIDE_AUTO_AWG:
     OVERRIDE_AUTO_AWG === ('wg' as const) ||
