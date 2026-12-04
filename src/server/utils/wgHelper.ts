@@ -84,7 +84,7 @@ AllowedIPs = ${allowedIps.join(', ')}${extraLines.length ? `\n${extraLines.join(
     const amneziaParams =
       wgExecutable === 'awg'
         ? buildAwgLines(interfaceAwgParameters(wgInterface))
-            .map((line) => `\n${{ line }}`)
+            .map((line) => `\n${line}`)
             .join('')
         : '';
 
@@ -132,7 +132,7 @@ PostDown = ${iptablesTemplate(hooks.postDown, wgInterface)}${amneziaParams}`;
     const clientAmneziaParams =
       wgExecutable === 'awg'
         ? buildAwgLines(clientAwgParameters(wgInterface, client))
-            .map((line) => `\n${{ line }}`)
+            .map((line) => `\n${line}`)
             .join('')
         : '';
 
