@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import debug from 'debug';
+import { maybeNotify } from './notifier';
 import { pickQrPayload, stripDecoys, tryEncodeQrSvg } from './qr';
 import type { InterfaceType } from '#db/repositories/interface/types';
 
@@ -7,6 +8,55 @@ const WG_DEBUG = debug('WireGuard');
 
 // audit retention runs once a day inside the 60s cron job
 let lastAuditPruneAt = 0;
+
+/**
+ * Presence tracking for client.connected / client.disconnected notifications.
+ * The panel's "online" rule (handshake within 10 minutes) evaluated once per
+ * cron minute; the first pass after start only seeds the map so a server
+ * restart never produces a notification flood.
+ */
+const peerOnline = new Map<string, boolean>();
+let peerOnlineSeeded = false;
+
+/**
+ * Diff wg dump against the tracked presence and push
+ * client.connected / client.disconnected notifications on edges.
+ * Fire-and-forget: delivery problems must never break the cron job.
+ */
+function trackClientPresence(
+  clients: { publicKey: string; name: string }[],
+  dump: DumpEntry[]
+) {
+  const byKey = new Map(dump.map((e) => [e.publicKey, e]));
+  for (const client of clients) {
+    const entry = byKey.get(client.publicKey);
+    const online =
+      entry?.latestHandshakeAt !== undefined &&
+      entry?.latestHandshakeAt !== null &&
+      Date.now() - entry.latestHandshakeAt.getTime() < 1000 * 60 * 10;
+    const prev = peerOnline.get(client.publicKey);
+    if (prev === undefined) {
+      // first sighting (boot seed or brand-new client): record, and notify
+      // only for clients that appear after the initial seeding pass
+      peerOnline.set(client.publicKey, online);
+      if (!peerOnlineSeeded || !online) continue;
+    } else if (prev === online) {
+      continue;
+    } else {
+      peerOnline.set(client.publicKey, online);
+    }
+    void maybeNotify({
+      action: online ? 'client.connected' : 'client.disconnected',
+      username: 'system',
+      target: client.name,
+      ip: online ? (entry?.endpoint ?? '') : '',
+      ts: new Date().toISOString().replace('T', ' ').slice(0, 19),
+    }).catch((err: unknown) =>
+      console.warn('Presence notification failed:', err)
+    );
+  }
+  peerOnlineSeeded = true;
+}
 
 type DumpEntry = Awaited<ReturnType<typeof wg.dump>>[number];
 
@@ -458,6 +508,7 @@ class WireGuard {
     try {
       const wgInterface = await Database.interfaces.get();
       const dump = await wg.dump(wgInterface.name);
+      trackClientPresence(clients, dump);
       const publicKeyToId = new Map(
         clients.map((client) => [client.publicKey, client.id])
       );

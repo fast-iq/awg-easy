@@ -303,6 +303,8 @@
       "webhook": "Webhook URL",
       "webhookDesc": "JSON payload POSTed on each event (http/https)",
       "events": {
+        "client_connected": "Client connected",
+        "client_disconnected": "Client disconnected",
         "login_failed": "Failed login",
         "login": "Login",
         "client_created": "Client added",

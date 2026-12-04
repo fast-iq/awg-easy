@@ -32,6 +32,8 @@ export const NOTIFY_DEFAULT_CONFIG: NotifyConfigType = {
 export const NOTIFY_EVENT_KEYS = [
   'login_failed',
   'login',
+  'client.connected',
+  'client.disconnected',
   'client.created',
   'client.deleted',
   'client.enabled',

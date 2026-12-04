@@ -303,6 +303,8 @@
       "webhook": "URL webhook",
       "webhookDesc": "JSON-данные отправляются POST на каждый событие (http/https)",
       "events": {
+        "client_connected": "Клиент подключился",
+        "client_disconnected": "Клиент отключился",
         "login_failed": "Неудачный вход",
         "login": "Вход",
         "client_created": "Клиент добавлен",

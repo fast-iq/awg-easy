@@ -20,6 +20,18 @@ const CONFIG_TTL_MS = 30_000;
 /** per-action push cooldown — a brute-force wall must not flood Telegram */
 const THROTTLE_MS = 5 * 60_000;
 
+/**
+ * Events that are distinct per target client: five clients flipped (or five
+ * clients coming online) must produce five pushes. Login-style events keep a
+ * single global cooldown (their target is attacker-controlled → flood risk).
+ */
+const PER_TARGET_ACTIONS = new Set([
+  'client.enabled',
+  'client.disabled',
+  'client.connected',
+  'client.disconnected',
+]);
+
 let cachedConfig: NotifyConfigType | null = null;
 let cachedConfigAt = 0;
 const lastPushAt = new Map<string, number>();
@@ -136,10 +148,9 @@ export async function maybeNotify(entry: {
   // login-style events are throttled per action (brute-force wall), while
   // client toggles are distinct events per client — the admin flipping five
   // clients must get five notifications, not one
-  const throttleKey =
-    entry.action === 'client.enabled' || entry.action === 'client.disabled'
-      ? `${entry.action}|${entry.target ?? ''}`
-      : entry.action;
+  const throttleKey = PER_TARGET_ACTIONS.has(entry.action)
+    ? `${entry.action}|${entry.target ?? ''}`
+    : entry.action;
   const last = lastPushAt.get(throttleKey) ?? 0;
   if (now - last < THROTTLE_MS) return;
   lastPushAt.set(throttleKey, now);

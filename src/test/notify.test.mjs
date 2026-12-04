@@ -109,6 +109,8 @@ test('webhook URL must be plain http(s)', () => {
 test('client enable/disable events are notify-able and match endpoints', () => {
   expect(NOTIFY_EVENT_KEYS).toContain('client.enabled');
   expect(NOTIFY_EVENT_KEYS).toContain('client.disabled');
+  expect(NOTIFY_EVENT_KEYS).toContain('client.connected');
+  expect(NOTIFY_EVENT_KEYS).toContain('client.disconnected');
   const cfg = config({
     enabled: true,
     events: ['client.enabled', 'client.disabled'],
@@ -133,6 +135,13 @@ test('client enable/disable events are notify-able and match endpoints', () => {
   );
   expect(enable).toContain("'client.enabled'");
   expect(disable).toContain("'client.disabled'");
+  // drift guard: presence edges in the WireGuard cron must use the same keys
+  const wireguard = readFileSync(
+    resolve(import.meta.dirname, '../server/utils/WireGuard.ts'),
+    'utf8'
+  );
+  expect(wireguard).toContain("'client.connected'");
+  expect(wireguard).toContain("'client.disconnected'");
 });
 
 // single ALTER drift guard (cf. the 0002/0004 lessons in AGENTS.md)

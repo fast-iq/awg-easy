@@ -299,6 +299,8 @@
       "webhook": "Webhook URL",
       "webhookDesc": "每个事件以 JSON POST 发送（http/https）",
       "events": {
+        "client_connected": "客户端已连接",
+        "client_disconnected": "客户端已断开",
         "login_failed": "登录失败",
         "login": "登录",
         "client_created": "新增客户端",
