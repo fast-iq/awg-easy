@@ -240,6 +240,12 @@ export class UserService {
         throw new Error('User not found');
       }
 
+      // re-verifying an already enabled TOTP would let an attacker who
+      // captured a valid code mid-setup re-bind a fresh key (upstream #2668)
+      if (txUser.totpVerified) {
+        throw new Error('TOTP is already verified');
+      }
+
       if (!txUser.totpKey) {
         throw new Error('TOTP key is not set');
       }
