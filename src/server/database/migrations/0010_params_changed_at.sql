@@ -1,0 +1,1 @@
+ALTER TABLE `interfaces_table` ADD `params_changed_at` integer;

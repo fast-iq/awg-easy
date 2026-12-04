@@ -229,6 +229,7 @@ class WireGuard {
       transferTx: null as number | null,
       transferTodayTx: 0,
       transferTodayRx: 0,
+      configStale: false,
     }));
 
     const dump = await wg.dump(wgInterface.name);
@@ -244,6 +245,15 @@ class WireGuard {
       const row = todayMap.get(client.id as number);
       client.transferTodayTx = row?.tx ?? 0;
       client.transferTodayRx = row?.rx ?? 0;
+      // "stale config" heuristic: the client has not successfully
+      // handshaked since the server's obfuscation params / key pair last
+      // changed, so its downloaded copy is from before the rotation
+      const changedAt = wgInterface.paramsChangedAt;
+      client.configStale =
+        changedAt !== null &&
+        changedAt !== undefined &&
+        (client.latestHandshakeAt === null ||
+          client.latestHandshakeAt.getTime() < changedAt);
     }
 
     clients.sort((a, b) =>

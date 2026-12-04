@@ -111,6 +111,8 @@
     "showQR": "显示二维码",
     "qrStandard": "WireGuard 二维码",
     "qrAmnezia": "Amnezia 应用二维码",
+    "configStale": "配置可能已过期",
+    "configStaleDesc": "服务器更改混淆参数或密钥后没有握手记录。如果该客户端无法连接，请重新下载其配置（二维码或 .conf）并重新连接。",
     "downloadConfig": "下载配置文件",
     "allowedIpsDesc": "指定将通过VPN路由的IP地址（覆盖全局配置）",
     "serverAllowedIpsDesc": "指定服务端将路由到客户端的IP地址范围",

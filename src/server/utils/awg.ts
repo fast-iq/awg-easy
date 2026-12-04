@@ -94,6 +94,56 @@ export function interfaceAwgParameters(iface: InterfaceType): AwgParameters {
 }
 
 /**
+ * Interface fields whose change invalidates already-downloaded client
+ * configs (junk/obfuscation parameters and 3.x additions). Server key-pair
+ * rotation is stamped separately in updateKeyPair().
+ */
+export const AWG_STAMPED_FIELDS = [
+  'jc',
+  'jmin',
+  'jmax',
+  's1',
+  's2',
+  's3',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'i1',
+  'i2',
+  'i3',
+  'i4',
+  'i5',
+  'j1',
+  'j2',
+  'j3',
+  'itime',
+  'headerProtectionKey',
+  'contentPaddingAddition',
+  'rekeyAfterTime',
+  'rekeyTimeout',
+  'rejectAfterTime',
+  'keepaliveTimeout',
+  'maxHandshakeAttempts',
+  'randomTrailers',
+  'disableCookies',
+] as const;
+
+/**
+ * True when the partial update changes at least one stamped field's actual
+ * value (updates POST the whole form back, so key presence is not enough).
+ * String comparison normalises Date/number/null shapes from drizzle.
+ */
+export function awgStampedParamsDiffer(
+  current: Partial<InterfaceType>,
+  data: Record<string, unknown>
+): boolean {
+  return AWG_STAMPED_FIELDS.some(
+    (field) => field in data && String(current[field]) !== String(data[field])
+  );
+}
+
+/**
  * Obfuscation parameters for a client's [Interface] block.
  *
  * S1-S4/H1-H4 (and the AWG 3.x HeaderProtectionKey/RandomTrailers) must be

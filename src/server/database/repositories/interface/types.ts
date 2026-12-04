@@ -168,6 +168,7 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
       maxHandshakeAttempts: AwgRangeSchema,
       randomTrailers: z.boolean().nullable(),
       disableCookies: z.boolean().nullable(),
+      paramsChangedAt: z.number().nullable(),
     })
     .refine((data) => data.jmax > data.jmin, {
       message: 'Jmax must be > Jmin',

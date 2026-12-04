@@ -5,19 +5,12 @@ import type { InterfaceCidrUpdateType, InterfaceUpdateType } from './types';
 import { client as clientSchema } from '#db/schema';
 import type { DBType } from '#db/sqlite';
 import type { AwgObfuscationParams } from '#utils/awg-params';
+import { awgStampedParamsDiffer } from '#utils/awg';
 
 function createPreparedStatement(db: DBType) {
   return {
     get: db.query.wgInterface
       .findFirst({ where: eq(wgInterface.name, sql.placeholder('interface')) })
-      .prepare(),
-    updateKeyPair: db
-      .update(wgInterface)
-      .set({
-        privateKey: sql.placeholder('privateKey') as never as string,
-        publicKey: sql.placeholder('publicKey') as never as string,
-      })
-      .where(eq(wgInterface.name, sql.placeholder('interface')))
       .prepare(),
     setFirewallEnabled: db
       .update(wgInterface)
@@ -49,17 +42,23 @@ export class InterfaceService {
   }
 
   updateKeyPair(privateKey: string, publicKey: string) {
-    return this.#statements.updateKeyPair.execute({
-      interface: 'wg0',
-      privateKey,
-      publicKey,
-    });
-  }
-
-  update(data: InterfaceUpdateType) {
+    // a fresh server key pair invalidates every downloaded config
     return this.#db
       .update(wgInterface)
-      .set(data)
+      .set({ privateKey, publicKey, paramsChangedAt: Date.now() })
+      .where(eq(wgInterface.name, 'wg0'))
+      .execute();
+  }
+
+  async update(data: InterfaceUpdateType) {
+    const current = await this.get();
+    return this.#db
+      .update(wgInterface)
+      .set(
+        awgStampedParamsDiffer(current, data)
+          ? { ...data, paramsChangedAt: Date.now() }
+          : data
+      )
       .where(eq(wgInterface.name, 'wg0'))
       .execute();
   }
@@ -72,10 +71,15 @@ export class InterfaceService {
   }
 
   // Only the AWG obfuscation params (partial of InterfaceUpdateType)
-  updateAwgParams(data: AwgObfuscationParams) {
+  async updateAwgParams(data: AwgObfuscationParams) {
+    const current = await this.get();
     return this.#db
       .update(wgInterface)
-      .set(data)
+      .set(
+        awgStampedParamsDiffer(current, data)
+          ? { ...data, paramsChangedAt: Date.now() }
+          : data
+      )
       .where(eq(wgInterface.name, 'wg0'))
       .execute();
   }

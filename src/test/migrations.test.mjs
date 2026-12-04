@@ -22,6 +22,7 @@ const files = [
   '0007_add_firewall_filtering.sql',
   '0008_awg_3_x_params.sql',
   '0009_per_client_junk.sql',
+  '0010_params_changed_at.sql',
 ];
 
 function applyAll() {
@@ -135,6 +136,16 @@ test('0009 adds per-client junk columns (nullable)', () => {
     .all()
     .map((c) => c.name);
   for (const c of ['jc', 'jmin', 'jmax']) expect(clCols).toContain(c);
+  db.close();
+});
+
+test('0010 adds params_changed_at to interfaces', () => {
+  const db = applyAll();
+  const cols = db
+    .prepare('PRAGMA table_info(interfaces_table)')
+    .all()
+    .map((c) => c.name);
+  expect(cols).toContain('params_changed_at');
   db.close();
 });
 

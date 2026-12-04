@@ -11,6 +11,7 @@ const {
   clientAwgParameters,
   interfaceAwgParameters,
   randomizeClientJunkParameters,
+  awgStampedParamsDiffer,
 } = await import('#server/utils/awg');
 
 const { KeySchema, AwgRangeSchema } = serverTypes;
@@ -171,6 +172,36 @@ describe('randomizeClientJunkParameters (P0zitiff4ik port)', () => {
   });
 });
 
+describe('awgStampedParamsDiffer (stale-config stamping)', () => {
+  test('same values posted back do not count as a change', () => {
+    const current = { jc: 8, s1: 50, headerProtectionKey: null, h1: 5 };
+    expect(
+      awgStampedParamsDiffer(current, {
+        jc: 8,
+        s1: 50,
+        headerProtectionKey: null,
+        h1: 5,
+      })
+    ).toBe(false);
+  });
+
+  test('any stamped field change is detected', () => {
+    const current = { jc: 8, s1: 50, headerProtectionKey: null };
+    expect(awgStampedParamsDiffer(current, { jc: 9, s1: 50 })).toBe(true);
+    expect(
+      awgStampedParamsDiffer(current, { headerProtectionKey: 'AAAA' })
+    ).toBe(true);
+  });
+
+  test('non-stamped fields and untouched stamped fields are ignored', () => {
+    const current = { jc: 8, s1: 50, port: 51820 };
+    // only a non-stamped field changed
+    expect(awgStampedParamsDiffer(current, { port: 51900 })).toBe(false);
+    // stamped field present but equal — the form posts everything back
+    expect(awgStampedParamsDiffer(current, { jc: 8, s1: 50 })).toBe(false);
+  });
+});
+
 describe('KeySchema — 32-byte canonical base64 (upstream #2804)', () => {
   const valid = Buffer.alloc(32, 7).toString('base64');
 
@@ -221,6 +252,7 @@ describe('InterfaceUpdateSchema — HPK requires S1-S4 >= 12 (#2804)', () => {
     device: 'wg0',
     enabled: true,
     firewallEnabled: false,
+    paramsChangedAt: null,
     jc: 8,
     jmin: 8,
     jmax: 80,

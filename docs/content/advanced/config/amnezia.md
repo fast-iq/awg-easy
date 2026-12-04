@@ -84,3 +84,14 @@ embedded config — this never breaks the handshake.
 
 Note: the container embeds the client private key and PSK, exactly like the
 plain config download — treat the QR image as a secret.
+
+## "Config may be outdated" badge
+
+The server records the moment its obfuscation parameters or key pair
+changed (`params_changed_at`). If a client has not handshaked since that
+moment, its card shows an amber **"Config may be outdated"** hint — this is
+the first thing to check when a client stops connecting after you rotated
+AWG parameters: re-download its QR/.conf and reconnect. The hint clears
+itself as soon as the client handshakes with the new config. On a plain
+WireGuard server (no AWG) it only appears after an interface key rotation,
+which also legitimately breaks all existing clients.

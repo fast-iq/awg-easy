@@ -55,6 +55,9 @@ export const wgInterface = sqliteTable('interfaces_table', {
   maxHandshakeAttempts: text('max_handshake_attempts'),
   randomTrailers: int('random_trailers', { mode: 'boolean' }),
   disableCookies: int('disable_cookies', { mode: 'boolean' }),
+  // ms epoch of the last change to parameters that invalidate already
+  // downloaded client configs (AWG obfuscation, server key pair)
+  paramsChangedAt: int('params_changed_at'),
   createdAt: text('created_at')
     .notNull()
     .default(sql`(CURRENT_TIMESTAMP)`),

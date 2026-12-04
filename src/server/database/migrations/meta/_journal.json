@@ -71,6 +71,13 @@
       "when": 1796357981840,
       "tag": "0009_per_client_junk",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796358800130,
+      "tag": "0010_params_changed_at",
+      "breakpoints": true
     }
   ]
 }

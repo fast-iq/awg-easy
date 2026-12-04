@@ -111,6 +111,8 @@
     "showQR": "Show QR Code",
     "qrStandard": "WireGuard QR",
     "qrAmnezia": "Amnezia app QR",
+    "configStale": "Config may be outdated",
+    "configStaleDesc": "No handshake since the server changed its obfuscation parameters or keys. If this client cannot connect, re-download its config (QR or .conf) and reconnect.",
     "downloadConfig": "Download Configuration",
     "allowedIpsDesc": "Which IPs will be routed through the VPN (overrides global config)",
     "serverAllowedIpsDesc": "Which IPs the server will route to the client",
