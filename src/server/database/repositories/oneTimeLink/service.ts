@@ -16,6 +16,16 @@ function createPreparedStatement(db: DBType) {
         oneTimeLink: sql.placeholder('oneTimeLink'),
         expiresAt: sql.placeholder('expiresAt'),
       })
+      // erase() keeps the row (moves expiresAt forward), so regenerating a
+      // link for a client that already had one must update the existing row
+      // instead of failing on the PRIMARY KEY with a 500.
+      .onConflictDoUpdate({
+        target: oneTimeLink.id,
+        set: {
+          oneTimeLink: sql.placeholder('oneTimeLink'),
+          expiresAt: sql.placeholder('expiresAt') as never as string,
+        },
+      })
       .prepare(),
     erase: db
       .update(oneTimeLink)

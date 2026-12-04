@@ -1,6 +1,7 @@
 import type { ZodSchema } from 'zod';
 import z from 'zod';
 import type { H3Event, EventHandlerRequest } from 'h3';
+import { isIP } from 'node:net';
 import isCidr from 'is-cidr';
 import { roles } from '#shared/utils/permissions';
 
@@ -31,7 +32,17 @@ const BLOCKED_ROUTE_TARGETS = new Set(['0.0.0.0/0', '::/0']);
  * which end up in shell commands (`ip route replace`), so it must be strict.
  */
 export const isValidRouteTarget = (v: string): boolean =>
-  !BLOCKED_ROUTE_TARGETS.has(v) && (isCidr(v) !== 0 || isCidr(`${v}/32`) !== 0);
+  !BLOCKED_ROUTE_TARGETS.has(v) &&
+  (isCidr(v) !== 0 || isCidr(`${v}/32`) !== 0 || isCidr(`${v}/128`) !== 0);
+
+/**
+ * Single AllowedIPs entry: a bare IPv4/IPv6 address or a CIDR block.
+ * Anything else (comma-joined lists, hostnames, `ip:port`, stray
+ * whitespace) corrupts the generated WireGuard config and our
+ * `ip route replace` calls — upstream #2864.
+ */
+export const isAddressOrCidr = (v: string): boolean =>
+  isIP(v) !== 0 || isCidr(v) !== 0;
 
 /**
  * WireGuard public/private key: 32 bytes base64 (44 chars ending with '=')
@@ -65,8 +76,14 @@ export const AddressSchema = z
 
 export const DnsSchema = z.array(AddressSchema, { message: t('zod.dns') });
 
+// Each entry is a single IP or CIDR — comma-joined or non-address entries
+// break the generated config and the shell route commands (upstream #2864)
+const AllowedIpEntrySchema = AddressSchema.refine(isAddressOrCidr, {
+  message: t('zod.allowedIpsInvalid'),
+});
+
 export const AllowedIpsSchema = z
-  .array(AddressSchema, { message: t('zod.allowedIps') })
+  .array(AllowedIpEntrySchema, { message: t('zod.allowedIps') })
   .min(1, { message: t('zod.allowedIps') });
 
 export const FileSchema = z.object({

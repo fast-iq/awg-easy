@@ -340,6 +340,7 @@
     "address": "IP地址",
     "dns": "DNS",
     "allowedIps": "允许的IP",
+    "allowedIpsInvalid": "每个允许的 IP 条目必须是单个 IP 地址或 CIDR",
     "file": "文件",
     "notify": {
       "webhookUrl": "Webhook URL 必须是有效的 http(s) 地址"

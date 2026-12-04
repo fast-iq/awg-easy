@@ -22,10 +22,20 @@ const device = z
   .regex(/^[A-Za-z0-9_.-]{1,15}$/, t('zod.interface.device'))
   .pipe(safeStringRefine);
 
-const cidr = z
+const cidr4 = z
   .string({ message: t('zod.interface.cidr') })
   .min(1, { message: t('zod.interface.cidr') })
-  .refine((value) => isCidr(value), { message: t('zod.interface.cidrValid') })
+  .refine((value) => isCidr.v4(value), {
+    message: t('zod.interface.cidrValid'),
+  })
+  .pipe(safeStringRefine);
+
+const cidr6 = z
+  .string({ message: t('zod.interface.cidr') })
+  .min(1, { message: t('zod.interface.cidr') })
+  .refine((value) => isCidr.v6(value), {
+    message: t('zod.interface.cidrValid'),
+  })
   .pipe(safeStringRefine);
 
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -42,8 +52,8 @@ const S2_MAX_MTU = MTU - MESSAGE_RESPONSE_SIZE; // 1188
 export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
   z
     .object({
-      ipv4Cidr: cidr,
-      ipv6Cidr: cidr,
+      ipv4Cidr: cidr4,
+      ipv6Cidr: cidr6,
       mtu: MtuSchema,
       port: PortSchema,
       device: device,
@@ -178,7 +188,7 @@ export type InterfaceCidrUpdateType = {
 export const InterfaceCidrUpdateSchema =
   schemaForType<InterfaceCidrUpdateType>()(
     z.object({
-      ipv4Cidr: cidr,
-      ipv6Cidr: cidr,
+      ipv4Cidr: cidr4,
+      ipv6Cidr: cidr6,
     })
   );

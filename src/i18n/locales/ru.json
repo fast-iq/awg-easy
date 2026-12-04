@@ -344,6 +344,7 @@
     "address": "IP‑адрес",
     "dns": "DNS",
     "allowedIps": "Разрешённые IP",
+    "allowedIpsInvalid": "Каждая запись Allowed IPs должна быть одним IP-адресом или CIDR",
     "file": "Файл",
     "notify": {
       "webhookUrl": "URL webhook должен быть корректным http(s) адресом"
