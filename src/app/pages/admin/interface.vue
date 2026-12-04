@@ -153,6 +153,63 @@
           label="Interval time (Itime)"
           description="Interval time parameter in seconds (0-2147483647, Windows: must be 0)"
         />
+        <FormNullTextField
+          id="headerProtectionKey"
+          v-model="data.headerProtectionKey"
+          :label="$t('awg.headerProtectionKeyLabel')"
+          :description="$t('awg.headerProtectionKeyDescription')"
+        />
+
+        <div class="col-span-full text-sm">{{ $t('awg.rangeNote') }}</div>
+
+        <FormNullTextField
+          id="contentPaddingAddition"
+          v-model="data.contentPaddingAddition"
+          :label="$t('awg.contentPaddingAdditionLabel')"
+          :description="$t('awg.contentPaddingAdditionDescription')"
+        />
+        <FormNullTextField
+          id="rekeyAfterTime"
+          v-model="data.rekeyAfterTime"
+          :label="$t('awg.rekeyAfterTimeLabel')"
+          :description="$t('awg.rekeyAfterTimeDescription')"
+        />
+        <FormNullTextField
+          id="rekeyTimeout"
+          v-model="data.rekeyTimeout"
+          :label="$t('awg.rekeyTimeoutLabel')"
+          :description="$t('awg.rekeyTimeoutDescription')"
+        />
+        <FormNullTextField
+          id="rejectAfterTime"
+          v-model="data.rejectAfterTime"
+          :label="$t('awg.rejectAfterTimeLabel')"
+          :description="$t('awg.rejectAfterTimeDescription')"
+        />
+        <FormNullTextField
+          id="keepaliveTimeout"
+          v-model="data.keepaliveTimeout"
+          :label="$t('awg.keepaliveTimeoutLabel')"
+          :description="$t('awg.keepaliveTimeoutDescription')"
+        />
+        <FormNullTextField
+          id="maxHandshakeAttempts"
+          v-model="data.maxHandshakeAttempts"
+          :label="$t('awg.maxHandshakeAttemptsLabel')"
+          :description="$t('awg.maxHandshakeAttemptsDescription')"
+        />
+        <FormNullSwitchField
+          id="randomTrailers"
+          v-model="data.randomTrailers"
+          :label="$t('awg.randomTrailersLabel')"
+          :description="$t('awg.randomTrailersDescription')"
+        />
+        <FormNullSwitchField
+          id="disableCookies"
+          v-model="data.disableCookies"
+          :label="$t('awg.disableCookiesLabel')"
+          :description="$t('awg.disableCookiesDescription')"
+        />
       </FormGroup>
       <FormGroup v-if="data">
         <FormHeading :description="$t('admin.interface.firewallDesc')">

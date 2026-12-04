@@ -35,3 +35,26 @@ iOS and macOS:
 Windows:
 
 - [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-windows-client/releases) - Official Client
+
+## AmneziaWG 3.x parameters
+
+Admin → Interface exposes the AWG 3.x parameters: `HeaderProtectionKey`,
+`ContentPaddingAddition`, `RekeyAfterTime`, `RekeyTimeout`,
+`RejectAfterTime`, `KeepaliveTimeout`, `MaxHandshakeAttempts`,
+`RandomTrailers` and `DisableCookies`. Each accepts a single number or an
+inclusive range (`30` or `30-90`, bounds 0-65535); unset parameters are
+omitted from the config and keep the kernel defaults.
+
+- `HeaderProtectionKey` is a 32-byte base64 key that encrypts packet
+  headers. It must be **identical on both ends** — the panel copies it into
+  every client config automatically. It requires the junk sizes S1-S4 to be
+  at least 12 (validated on save, because its cipher uses the first 12 bytes
+  of each junk prefix as a nonce).
+- `RandomTrailers` must also match on both sides and is copied to clients.
+- The remaining parameters are per-client on the client page (empty =
+  inherit the value from the server interface). `DisableCookies` only
+  affects its own side of the tunnel.
+
+Note: changing any of these values does not affect already-generated
+configs until the client re-downloads it — clients with a stale config
+will fail to handshake when `HeaderProtectionKey` changes.

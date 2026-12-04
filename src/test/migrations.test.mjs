@@ -20,6 +20,7 @@ const files = [
   '0005_sudden_mister_sinister.sql',
   '0006_black_revanche.sql',
   '0007_add_firewall_filtering.sql',
+  '0008_awg_3_x_params.sql',
 ];
 
 function applyAll() {
@@ -83,6 +84,46 @@ test('0007 adds per-client firewall columns (upstream #2418)', () => {
     .map((c) => c.name);
   expect(ifCols).toContain('firewall_enabled');
   expect(clCols).toContain('firewall_ips');
+  db.close();
+});
+
+test('0008 adds AmneziaWG 3.x columns (upstream #2804)', () => {
+  const db = applyAll();
+  const ifCols = db
+    .prepare('PRAGMA table_info(interfaces_table)')
+    .all()
+    .map((c) => c.name);
+  const clCols = db
+    .prepare('PRAGMA table_info(clients_table)')
+    .all()
+    .map((c) => c.name);
+  for (const c of [
+    'header_protection_key',
+    'content_padding_addition',
+    'rekey_after_time',
+    'rekey_timeout',
+    'reject_after_time',
+    'keepalive_timeout',
+    'max_handshake_attempts',
+    'random_trailers',
+    'disable_cookies',
+  ]) {
+    expect(ifCols).toContain(c);
+  }
+  // per-client set minus the two interface-only params
+  for (const c of [
+    'content_padding_addition',
+    'rekey_after_time',
+    'rekey_timeout',
+    'reject_after_time',
+    'keepalive_timeout',
+    'max_handshake_attempts',
+    'disable_cookies',
+  ]) {
+    expect(clCols).toContain(c);
+  }
+  expect(clCols).not.toContain('header_protection_key');
+  expect(clCols).not.toContain('random_trailers');
   db.close();
 });
 

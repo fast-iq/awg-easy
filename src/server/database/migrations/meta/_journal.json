@@ -57,6 +57,13 @@
       "when": 1796356931100,
       "tag": "0007_add_firewall_filtering",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796357588073,
+      "tag": "0008_awg_3_x_params",
+      "breakpoints": true
     }
   ]
 }

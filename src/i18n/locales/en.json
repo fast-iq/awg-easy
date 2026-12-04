@@ -151,7 +151,10 @@
     "sectionAdvanced": "Advanced",
     "noItems": "No items",
     "nullNoItems": "No items. Using global config",
-    "add": "Add"
+    "add": "Add",
+    "nullNotSet": "Not set",
+    "set": "Set",
+    "unset": "Unset"
   },
   "admin": {
     "general": {
@@ -306,7 +309,8 @@
       "stringMin": "{0} must be at least {1} Character",
       "stringMax": "{0} must be at most {1} Character",
       "numberMin": "{0} must be at least {1}",
-      "numberMax": "{0} must be at most {1}"
+      "numberMax": "{0} must be at most {1}",
+      "validNumberRange": "Must be a number or a lower-upper range within the allowed bounds"
     },
     "client": {
       "id": "Client ID",
@@ -341,7 +345,8 @@
     "interface": {
       "cidr": "CIDR",
       "device": "Device",
-      "cidrValid": "CIDR must be valid"
+      "cidrValid": "CIDR must be valid",
+      "headerProtectionJunkSize": "Junk sizes S1-S4 must be at least 12 when a Header Protection Key is set"
     },
     "otl": "One Time link",
     "stringMalformed": "String is malformed",
@@ -358,12 +363,36 @@
     "file": "File",
     "notify": {
       "webhookUrl": "Webhook URL must be a valid http(s) URL"
-    }
+    },
+    "keyMalformed": "Key must be a 32 byte base64 encoded key"
   },
   "hooks": {
     "preUp": "PreUp",
     "postUp": "PostUp",
     "preDown": "PreDown",
     "postDown": "PostDown"
+  },
+  "awg": {
+    "clientSection": "AmneziaWG 3.x Parameters",
+    "clientSectionDescription": "Empty = inherited from the server interface. Header protection key and random trailers are always taken from the server.",
+    "rangeNote": "The following parameters accept a single number or an inclusive range (0-65535), for example 30 or 30-90",
+    "headerProtectionKeyLabel": "Header protection key",
+    "headerProtectionKeyDescription": "32 byte base64 key used to encrypt packet headers. Must match on both sides, so it is copied to every client. Requires S1-S4 to be at least 12",
+    "contentPaddingAdditionLabel": "Content padding addition",
+    "contentPaddingAdditionDescription": "Random amount of bytes appended to transport packets before encryption",
+    "rekeyAfterTimeLabel": "Rekey after time",
+    "rekeyAfterTimeDescription": "Seconds before a session is renegotiated (WireGuard default: 120)",
+    "rekeyTimeoutLabel": "Rekey timeout",
+    "rekeyTimeoutDescription": "Seconds between handshake retries (WireGuard default: 5)",
+    "rejectAfterTimeLabel": "Reject after time",
+    "rejectAfterTimeDescription": "Session lifetime in seconds (WireGuard default: 180)",
+    "keepaliveTimeoutLabel": "Keepalive timeout",
+    "keepaliveTimeoutDescription": "Idle seconds before a keepalive is sent (WireGuard default: 10)",
+    "maxHandshakeAttemptsLabel": "Max handshake attempts",
+    "maxHandshakeAttemptsDescription": "Handshake attempts before giving up (WireGuard default: 18)",
+    "randomTrailersLabel": "Random trailers",
+    "randomTrailersDescription": "Append a random amount of bytes to handshake packets. Must match on both sides, so it is copied to every client",
+    "disableCookiesLabel": "Disable cookies",
+    "disableCookiesDescription": "Do not answer handshakes with cookie messages when under load. Only affects this side of the tunnel"
   }
 }

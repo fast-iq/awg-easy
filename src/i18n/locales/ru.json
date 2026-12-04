@@ -151,7 +151,10 @@
     "sectionAdvanced": "Дополнительно",
     "noItems": "Нет элементов",
     "nullNoItems": "Нет элементов. Используется глобальная конфигурация",
-    "add": "Добавить"
+    "add": "Добавить",
+    "nullNotSet": "Не задано",
+    "set": "Задать",
+    "unset": "Сбросить"
   },
   "admin": {
     "general": {
@@ -306,7 +309,8 @@
       "stringMin": "{0} должен содержать не менее {1} символов",
       "stringMax": "{0} должно быть не более {1} символов",
       "numberMin": "{0} должен быть не меньше {1}",
-      "numberMax": "{0} должно быть не более {1}"
+      "numberMax": "{0} должно быть не более {1}",
+      "validNumberRange": "Должно быть числом или диапазоном lower-upper в допустимых границах"
     },
     "client": {
       "id": "ID клиента",
@@ -341,7 +345,8 @@
     "interface": {
       "cidr": "CIDR",
       "device": "Устройство",
-      "cidrValid": "CIDR должен быть валидным"
+      "cidrValid": "CIDR должен быть валидным",
+      "headerProtectionJunkSize": "Размеры S1-S4 должны быть не меньше 12 при заданном ключе защиты заголовков"
     },
     "otl": "Одноразовая ссылка",
     "stringMalformed": "Строка имеет неверный формат",
@@ -358,12 +363,36 @@
     "file": "Файл",
     "notify": {
       "webhookUrl": "URL webhook должен быть корректным http(s) адресом"
-    }
+    },
+    "keyMalformed": "Ключ должен быть 32-байтовым base64-значением"
   },
   "hooks": {
     "preUp": "PreUp",
     "postUp": "PostUp",
     "preDown": "PreDown",
     "postDown": "PostDown"
+  },
+  "awg": {
+    "clientSection": "Параметры AmneziaWG 3.x",
+    "clientSectionDescription": "Пусто = наследуются с серверного интерфейса. Ключ защиты заголовков и случайные «хвосты» всегда берутся с сервера.",
+    "rangeNote": "Следующие параметры принимают одно число или диапазон включительно (0-65535), например 30 или 30-90",
+    "headerProtectionKeyLabel": "Ключ защиты заголовков",
+    "headerProtectionKeyDescription": "32-байтовый base64-ключ для шифрования заголовков пакетов. Должен совпадать на обеих сторонах, копируется каждому клиенту. Требует S1-S4 не меньше 12",
+    "contentPaddingAdditionLabel": "Дополнение к паддингу контента",
+    "contentPaddingAdditionDescription": "Случайное число байт, добавляемых к транспортным пакетам перед шифрованием",
+    "rekeyAfterTimeLabel": "Rekey по времени",
+    "rekeyAfterTimeDescription": "Секунд до пересогласования сессии (по умолчанию WireGuard: 120)",
+    "rekeyTimeoutLabel": "Таймаут rekey",
+    "rekeyTimeoutDescription": "Секунд между повторами хендшейка (по умолчанию WireGuard: 5)",
+    "rejectAfterTimeLabel": "Отклонение по времени",
+    "rejectAfterTimeDescription": "Время жизни сессии в секундах (по умолчанию WireGuard: 180)",
+    "keepaliveTimeoutLabel": "Таймаут keepalive",
+    "keepaliveTimeoutDescription": "Секунд простоя перед отправкой keepalive (по умолчанию WireGuard: 10)",
+    "maxHandshakeAttemptsLabel": "Максимум попыток хендшейка",
+    "maxHandshakeAttemptsDescription": "Попыток хендшейка до отказа (по умолчанию WireGuard: 18)",
+    "randomTrailersLabel": "Случайные хвосты",
+    "randomTrailersDescription": "Добавлять случайное число байт к пакетам хендшейка. Должно совпадать на обеих сторонах, копируется каждому клиенту",
+    "disableCookiesLabel": "Отключить cookies",
+    "disableCookiesDescription": "Не отвечать на хендшеки cookie-сообщениями под нагрузкой. Влияет только на эту сторону туннеля"
   }
 }

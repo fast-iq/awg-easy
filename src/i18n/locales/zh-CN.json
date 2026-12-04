@@ -147,7 +147,10 @@
     "sectionAdvanced": "高级选项",
     "noItems": "未配置",
     "nullNoItems": "未配置。将使用全局配置",
-    "add": "添加"
+    "add": "添加",
+    "nullNotSet": "未设置",
+    "set": "设置",
+    "unset": "清除"
   },
   "admin": {
     "general": {
@@ -302,7 +305,8 @@
       "stringMin": "{0}至少需要{1}个字符",
       "stringMax": "{0} 最多 {1} 个字符",
       "numberMin": "{0}不能小于{1}",
-      "numberMax": "{0} 最多 {1}"
+      "numberMax": "{0} 最多 {1}",
+      "validNumberRange": "必须是允许范围内的数字或 lower-upper 范围"
     },
     "client": {
       "id": "客户端ID",
@@ -337,7 +341,8 @@
     "interface": {
       "cidr": "CIDR",
       "device": "网络设备",
-      "cidrValid": "CIDR必须有效"
+      "cidrValid": "CIDR必须有效",
+      "headerProtectionJunkSize": "设置头部保护密钥时 S1-S4 必须至少为 12"
     },
     "otl": "一次性链接",
     "stringMalformed": "文本格式错误",
@@ -354,12 +359,36 @@
     "file": "文件",
     "notify": {
       "webhookUrl": "Webhook URL 必须是有效的 http(s) 地址"
-    }
+    },
+    "keyMalformed": "密钥必须是 32 字节的 base64 编码值"
   },
   "hooks": {
     "preUp": "启动前脚本",
     "postUp": "启动后脚本",
     "preDown": "停止前脚本",
     "postDown": "停止后脚本"
+  },
+  "awg": {
+    "clientSection": "AmneziaWG 3.x 参数",
+    "clientSectionDescription": "留空 = 继承服务器接口设置。头部保护密钥和随机尾部始终取自服务器。",
+    "rangeNote": "以下参数接受单个数字或闭区间范围（0-65535），例如 30 或 30-90",
+    "headerProtectionKeyLabel": "头部保护密钥",
+    "headerProtectionKeyDescription": "用于加密数据包头部的 32 字节 base64 密钥。两端必须一致，因此会复制到每个客户端。要求 S1-S4 至少为 12",
+    "contentPaddingAdditionLabel": "内容填充附加量",
+    "contentPaddingAdditionDescription": "加密前追加到传输数据包的随机字节数",
+    "rekeyAfterTimeLabel": "重新密钥时间",
+    "rekeyAfterTimeDescription": "会话重新协商前的秒数（WireGuard 默认：120）",
+    "rekeyTimeoutLabel": "重新密钥超时",
+    "rekeyTimeoutDescription": "握手重试之间的秒数（WireGuard 默认：5）",
+    "rejectAfterTimeLabel": "拒绝时间",
+    "rejectAfterTimeDescription": "会话生存时间（秒）（WireGuard 默认：180）",
+    "keepaliveTimeoutLabel": "Keepalive 超时",
+    "keepaliveTimeoutDescription": "空闲多少秒后发送 keepalive（WireGuard 默认：10）",
+    "maxHandshakeAttemptsLabel": "最大握手尝试次数",
+    "maxHandshakeAttemptsDescription": "放弃前的握手尝试次数（WireGuard 默认：18）",
+    "randomTrailersLabel": "随机尾部",
+    "randomTrailersDescription": "向握手数据包追加随机字节数。两端必须一致，因此会复制到每个客户端",
+    "disableCookiesLabel": "禁用 cookies",
+    "disableCookiesDescription": "在负载较高时不用 cookie 消息应答握手。仅影响隧道本端"
   }
 }

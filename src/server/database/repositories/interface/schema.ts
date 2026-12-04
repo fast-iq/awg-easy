@@ -44,6 +44,17 @@ export const wgInterface = sqliteTable('interfaces_table', {
   j2: text().notNull().default(''), // Junk packet schedule 2
   j3: text().notNull().default(''), // Junk packet schedule 3
   itime: int().notNull().default(0), // Interval time
+  // AmneziaWG 3.x parameters (upstream wg-easy #2804) — nullable text keeps
+  // "not set" distinguishable from 0; booleans render as on/off
+  headerProtectionKey: text('header_protection_key'),
+  contentPaddingAddition: text('content_padding_addition'),
+  rekeyAfterTime: text('rekey_after_time'),
+  rekeyTimeout: text('rekey_timeout'),
+  rejectAfterTime: text('reject_after_time'),
+  keepaliveTimeout: text('keepalive_timeout'),
+  maxHandshakeAttempts: text('max_handshake_attempts'),
+  randomTrailers: int('random_trailers', { mode: 'boolean' }),
+  disableCookies: int('disable_cookies', { mode: 'boolean' }),
   createdAt: text('created_at')
     .notNull()
     .default(sql`(CURRENT_TIMESTAMP)`),

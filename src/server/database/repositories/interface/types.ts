@@ -58,6 +58,7 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
       port: PortSchema,
       device: device,
       enabled: EnabledSchema,
+      firewallEnabled: EnabledSchema,
       // AmneziaWG obfuscation parameters
       // Constraints based on Amnezia documentation:
       // Jc: 1 ≤ Jc ≤ 128 (recommended 4-12)
@@ -157,6 +158,16 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
         .int()
         .min(0, { message: 'Itime must be >= 0' })
         .max(2147483647, { message: 'Itime must be <= 2147483647' }),
+      // AmneziaWG 3.x (upstream #2804)
+      headerProtectionKey: KeySchema,
+      contentPaddingAddition: AwgRangeSchema,
+      rekeyAfterTime: AwgRangeSchema,
+      rekeyTimeout: AwgRangeSchema,
+      rejectAfterTime: AwgRangeSchema,
+      keepaliveTimeout: AwgRangeSchema,
+      maxHandshakeAttempts: AwgRangeSchema,
+      randomTrailers: z.boolean().nullable(),
+      disableCookies: z.boolean().nullable(),
     })
     .refine((data) => data.jmax > data.jmin, {
       message: 'Jmax must be > Jmin',
@@ -178,6 +189,23 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
         path: ['h1'],
       }
     )
+    .superRefine((data, ctx) => {
+      // Header protection uses the first 12 bytes of every junk prefix as
+      // the cipher nonce, so all four junk sizes must be at least that big.
+      if (data.headerProtectionKey === null) return;
+
+      for (const junk of ['s1', 's2', 's3', 's4'] as const) {
+        const size = data[junk];
+
+        if (size < 12) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [junk],
+            message: t('zod.interface.headerProtectionJunkSize'),
+          });
+        }
+      }
+    })
 );
 
 export type InterfaceCidrUpdateType = {

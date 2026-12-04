@@ -36,6 +36,16 @@ export const client = sqliteTable('clients_table', {
     .notNull(),
   // Server-enforced firewall allow-list (null/empty = fall back to allowedIps)
   firewallIps: text('firewall_ips', { mode: 'json' }).$type<string[] | null>(),
+  // AmneziaWG 3.x per-client parameters (upstream wg-easy #2804).
+  // HeaderProtectionKey and RandomTrailers must match the server and are
+  // therefore only configurable on the interface.
+  contentPaddingAddition: text('content_padding_addition'),
+  rekeyAfterTime: text('rekey_after_time'),
+  rekeyTimeout: text('rekey_timeout'),
+  rejectAfterTime: text('reject_after_time'),
+  keepaliveTimeout: text('keepalive_timeout'),
+  maxHandshakeAttempts: text('max_handshake_attempts'),
+  disableCookies: int('disable_cookies', { mode: 'boolean' }),
   persistentKeepalive: int('persistent_keepalive').notNull(),
   mtu: int().notNull(),
   dns: text({ mode: 'json' }).$type<string[]>(),

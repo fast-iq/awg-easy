@@ -29,6 +29,7 @@ export default defineConfig({
       include: [
         'shared/utils/**/*.ts',
         'server/utils/awg-params.ts',
+        'server/utils/awg.ts',
         'server/utils/rateLimit.ts',
         'server/utils/secret.ts',
         'server/utils/template.ts',

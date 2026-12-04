@@ -150,6 +150,84 @@ export const FirewallIpsSchema = z.array(FirewallIpEntrySchema, {
   message: t('zod.client.firewallIps'),
 });
 
+// --- AmneziaWG 3.x parameter validation (upstream wg-easy #2804) ---
+
+const RANGE_REGEX = /^(\d+)(?:-(\d+))?$/;
+
+function parseRange(value: string) {
+  const match = RANGE_REGEX.exec(value);
+  if (!match) return null;
+
+  const lower = Number(match[1]);
+  const upper = match[2] === undefined ? lower : Number(match[2]);
+
+  if (!Number.isSafeInteger(lower) || !Number.isSafeInteger(upper)) return null;
+
+  return { lower, upper };
+}
+
+/**
+ * AmneziaWG accepts either a single number or an inclusive `lower-upper`
+ * range for several parameters (`u32_range_from_string` /
+ * `u16_range_from_string` in amneziawg-tools). Out-of-range values are
+ * silently truncated by the parser, so they are rejected here instead.
+ */
+function rangeSchema(min: number, max: number) {
+  return z
+    .string()
+    .pipe(safeStringRefine)
+    .pipe(controlStringRefine)
+    .transform((v) => v.replace(/\s+/g, ''))
+    .refine(
+      (v) => {
+        const range = parseRange(v);
+        if (!range) return false;
+
+        return (
+          range.lower >= min && range.upper <= max && range.lower <= range.upper
+        );
+      },
+      { message: t('zod.generic.validNumberRange') }
+    )
+    .transform((v) => {
+      const range = parseRange(v);
+      if (!range) return v; // refine already rejected it
+
+      return range.lower === range.upper
+        ? `${range.lower}`
+        : `${range.lower}-${range.upper}`;
+    })
+    .nullable();
+}
+
+/**
+ * AWG 3.0+ uint16 range parameters: ContentPaddingAddition, RekeyAfterTime,
+ * RekeyTimeout, RejectAfterTime, KeepaliveTimeout, MaxHandshakeAttempts.
+ */
+export const AwgRangeSchema = rangeSchema(0, 65535);
+
+/** Length of a WireGuard-style key in bytes */
+const KEY_LENGTH = 32;
+
+/**
+ * A 32 byte key in canonical base64 (AWG 3.0+ HeaderProtectionKey).
+ * Strictly checked: control characters are rejected and the value must
+ * round-trip through base64, so it can never inject config lines.
+ */
+export const KeySchema = z
+  .string()
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine)
+  .refine(
+    (v) => {
+      const key = Buffer.from(v, 'base64');
+
+      return key.length === KEY_LENGTH && key.toString('base64') === v;
+    },
+    { message: t('zod.keyMalformed') }
+  )
+  .nullable();
+
 export const FileSchema = z.object({
   file: z.string({ message: t('zod.file') }),
 });
