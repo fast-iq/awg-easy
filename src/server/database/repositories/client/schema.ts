@@ -46,6 +46,11 @@ export const client = sqliteTable('clients_table', {
   keepaliveTimeout: text('keepalive_timeout'),
   maxHandshakeAttempts: text('max_handshake_attempts'),
   disableCookies: int('disable_cookies', { mode: 'boolean' }),
+  // per-client junk train overrides (null = inherit the interface value);
+  // Jc/Jmin/Jmax are sender-side, so clients may differ from the server
+  jc: int(),
+  jmin: int(),
+  jmax: int(),
   persistentKeepalive: int('persistent_keepalive').notNull(),
   mtu: int().notNull(),
   dns: text({ mode: 'json' }).$type<string[]>(),

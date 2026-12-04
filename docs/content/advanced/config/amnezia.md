@@ -58,3 +58,13 @@ omitted from the config and keep the kernel defaults.
 Note: changing any of these values does not affect already-generated
 configs until the client re-downloads it — clients with a stale config
 will fail to handshake when `HeaderProtectionKey` changes.
+
+## Per-client junk randomization
+
+While AmneziaWG is active, newly created clients receive their own random
+`Jc`, `Jmin` and `Jmax` junk-train values (Jc 1-128, Jmin 0-1279, Jmax =
+Jmin+1-1280). These parameters are sender-side only, so clients may differ
+from the server — the values de-correlate client traffic from pattern
+analysis. Clients created earlier (or with empty values) keep inheriting
+the interface settings; symmetric parameters (S1-S4, H1-H4, header
+protection) are never randomized per client.

@@ -6,8 +6,12 @@ import * as serverTypes from '#server/utils/types';
 Object.assign(globalThis, serverTypes);
 const { InterfaceUpdateSchema } =
   await import('#db/repositories/interface/types');
-const { buildAwgLines, clientAwgParameters, interfaceAwgParameters } =
-  await import('#server/utils/awg');
+const {
+  buildAwgLines,
+  clientAwgParameters,
+  interfaceAwgParameters,
+  randomizeClientJunkParameters,
+} = await import('#server/utils/awg');
 
 const { KeySchema, AwgRangeSchema } = serverTypes;
 
@@ -133,6 +137,37 @@ describe('clientAwgParameters', () => {
       'HeaderProtectionKey = ' + Buffer.alloc(32, 7).toString('base64')
     );
     expect(lines).toContain('RandomTrailers = on');
+  });
+});
+
+describe('randomizeClientJunkParameters (P0zitiff4ik port)', () => {
+  test('stays within protocol limits across many draws', () => {
+    for (let i = 0; i < 100; i++) {
+      const { jc, jmin, jmax } = randomizeClientJunkParameters();
+      expect(jc).toBeGreaterThanOrEqual(1);
+      expect(jc).toBeLessThanOrEqual(128);
+      expect(jmin).toBeGreaterThanOrEqual(0);
+      expect(jmin).toBeLessThanOrEqual(1279);
+      expect(jmax).toBeGreaterThan(jmin);
+      expect(jmax).toBeLessThanOrEqual(1280);
+    }
+  });
+
+  test('client junk overrides the interface, null inherits', () => {
+    const own = buildAwgLines(
+      clientAwgParameters(baseIface, {
+        ...baseClient,
+        jc: 42,
+        jmin: 10,
+        jmax: 60,
+      })
+    );
+    expect(own).toContain('Jc = 42');
+    expect(own).not.toContain('Jc = 8');
+    const inherit = buildAwgLines(clientAwgParameters(baseIface, baseClient));
+    expect(inherit).toContain('Jc = 8');
+    // S1 stays the interface value regardless of client junk
+    expect(own).toContain('S1 = 50');
   });
 });
 

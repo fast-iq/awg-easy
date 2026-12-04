@@ -95,6 +95,24 @@ export const ClientUpdateSchema = schemaForType<UpdateClientType>()(
     keepaliveTimeout: AwgRangeSchema,
     maxHandshakeAttempts: AwgRangeSchema,
     disableCookies: z.boolean().nullable(),
+    jc: z
+      .number()
+      .int()
+      .min(1, { message: 'Jc must be between 1 and 128' })
+      .max(128, { message: 'Jc must be between 1 and 128' })
+      .nullable(),
+    jmin: z
+      .number()
+      .int()
+      .min(0, { message: 'Jmin must be between 0 and 1279' })
+      .max(1279, { message: 'Jmin must be between 0 and 1279' })
+      .nullable(),
+    jmax: z
+      .number()
+      .int()
+      .min(1, { message: 'Jmax must be between 1 and 1280' })
+      .max(1280, { message: 'Jmax must be between 1 and 1280' })
+      .nullable(),
     mtu: MtuSchema,
     persistentKeepalive: PersistentKeepaliveSchema,
     serverEndpoint: AddressSchema.nullable(),

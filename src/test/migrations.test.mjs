@@ -21,6 +21,7 @@ const files = [
   '0006_black_revanche.sql',
   '0007_add_firewall_filtering.sql',
   '0008_awg_3_x_params.sql',
+  '0009_per_client_junk.sql',
 ];
 
 function applyAll() {
@@ -124,6 +125,16 @@ test('0008 adds AmneziaWG 3.x columns (upstream #2804)', () => {
   }
   expect(clCols).not.toContain('header_protection_key');
   expect(clCols).not.toContain('random_trailers');
+  db.close();
+});
+
+test('0009 adds per-client junk columns (nullable)', () => {
+  const db = applyAll();
+  const clCols = db
+    .prepare('PRAGMA table_info(clients_table)')
+    .all()
+    .map((c) => c.name);
+  for (const c of ['jc', 'jmin', 'jmax']) expect(clCols).toContain(c);
   db.close();
 });
 

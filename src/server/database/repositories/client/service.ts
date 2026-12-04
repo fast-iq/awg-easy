@@ -215,6 +215,10 @@ export class ClientService {
           mtu: clientConfig.defaultMtu,
           persistentKeepalive: clientConfig.defaultPersistentKeepalive,
           serverAllowedIps: [],
+          // per-client junk train: every new client gets its own sender-side
+          // pattern so traffic analysis cannot correlate clients by junk;
+          // null (vanilla wg) keeps inheriting the interface values
+          ...(isUsingAwg() ? randomizeClientJunkParameters() : {}),
           enabled: true,
         })
         .returning({ clientId: client.id })

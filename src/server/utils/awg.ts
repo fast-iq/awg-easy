@@ -1,5 +1,31 @@
+import { randomInt } from 'node:crypto';
+
 import type { ClientType } from '#db/repositories/client/types';
 import type { InterfaceType } from '#db/repositories/interface/types';
+
+const JUNK_JC_MIN = 1;
+const JUNK_JC_MAX = 128;
+const JUNK_JMIN_MIN = 0;
+const JUNK_JMIN_MAX = 1279;
+const JUNK_JMAX_MAX = 1280;
+
+/**
+ * Per-client junk-train values within AmneziaWG's supported limits
+ * (P0zitiff4ik port; Jc/Jmin/Jmax are sender-side, so randomizing them
+ * de-correlates clients without breaking the handshake).
+ */
+export function randomizeClientJunkParameters(): Pick<
+  ClientType,
+  'jc' | 'jmin' | 'jmax'
+> {
+  const jmin = randomInt(JUNK_JMIN_MIN, JUNK_JMIN_MAX + 1);
+
+  return {
+    jc: randomInt(JUNK_JC_MIN, JUNK_JC_MAX + 1),
+    jmin,
+    jmax: randomInt(jmin + 1, JUNK_JMAX_MAX + 1),
+  };
+}
 
 /**
  * A parameter written as `Key = value` into a configuration section.
@@ -70,21 +96,21 @@ export function interfaceAwgParameters(iface: InterfaceType): AwgParameters {
 /**
  * Obfuscation parameters for a client's [Interface] block.
  *
- * This fork keeps the legacy semantics for the AWG 1.x parameters: the
- * clients mirror the server interface values exactly (clients have no own
- * junk columns). The AWG 3.x additions are per-client and fall back to the
- * interface value when unset. HeaderProtectionKey and RandomTrailers must be
- * identical on both ends of the tunnel and are therefore always interface
- * values (upstream #2804).
+ * S1-S4/H1-H4 (and the AWG 3.x HeaderProtectionKey/RandomTrailers) must be
+ * identical on both ends of the tunnel, so they always come from the
+ * interface. Jc/Jmin/Jmax are sender-side junk-train values: a client may
+ * carry its own random values, null inherits the interface (de-correlation
+ * port from P0zitiff4ik). The remaining AWG 3.x parameters are per-client
+ * with interface fallback (upstream #2804).
  */
 export function clientAwgParameters(
   iface: InterfaceType,
   client: ClientType
 ): AwgParameters {
   return {
-    Jc: iface.jc,
-    Jmin: iface.jmin,
-    Jmax: iface.jmax,
+    Jc: client.jc ?? iface.jc,
+    Jmin: client.jmin ?? iface.jmin,
+    Jmax: client.jmax ?? iface.jmax,
     S1: iface.s1,
     S2: iface.s2,
     S3: iface.s3,
