@@ -737,6 +737,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#cps-obfuscation-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPS obfuscation profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-via-vpn-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing via vpn:// link
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1998,6 +2020,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#cps-obfuscation-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPS obfuscation profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharing-via-vpn-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing via vpn:// link
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2112,6 +2156,34 @@ AWG parameters: re-download its QR/.conf and reconnect. The hint clears
 itself as soon as the client handshakes with the new config. On a plain
 WireGuard server (no AWG) it only appears after an interface key rotation,
 which also legitimately breaks all existing clients.</p>
+<h2 id="cps-obfuscation-profiles"><a class="toclink" href="#cps-obfuscation-profiles">CPS obfuscation profiles</a></h2>
+<p>"Junk" parameters can be more than random noise: the <strong>CPS profiles</strong>
+generator (Admin → Interface → CPS obfuscation profiles) fills the AWG
+fields with a coherent set whose decoy packets (<code>I1</code>-<code>I5</code>) imitate real
+protocol traffic — QUIC Initial, TLS 1.3 ClientHello, DTLS handshake, SIP
+REGISTER, DNS queries or a raw Noise_IK initiation. Deep packet inspection
+then sees plausible UDP/443 payloads instead of shapeless bytes.</p>
+<p>The generator produces everything at once: magic headers (<code>H1</code>-<code>H4</code>) in
+non-overlapping bands, size prefixes (<code>S1</code>-<code>S4</code>), the junk train
+(<code>Jc</code>/<code>Jmin</code>/<code>Jmax</code>) and the decoy templates, built around a pool of popular
+hostnames (the decoy SNI has the length of a real domain; you can pin your
+own host). <strong>Intensity</strong> scales decoy sizes; <em>Mimic with all 5 decoys</em>
+repeats the protocol pattern in every slot instead of using unstructured
+fillers for <code>I2</code>-<code>I5</code>.</p>
+<p>Nothing is applied until you press <strong>Save</strong> — the button only fills the form
+so you can review the values first. Both ends must then use the same set:
+existing clients need to re-download their config (the outdated-config badge
+will point at them). The templates use the extended tag syntax
+(<code>&lt;b 0x…&gt;</code>, <code>&lt;t&gt;</code>, <code>&lt;r N&gt;</code>, <code>&lt;rc N&gt;</code>) supported by AmneziaWG 2.x/3.x
+clients — old AWG 1.x apps will fail to parse them, so update clients before
+switching on a profile.</p>
+<h2 id="sharing-via-vpn-link"><a class="toclink" href="#sharing-via-vpn-link">Sharing via <code>vpn://</code> link</a></h2>
+<p>The <strong>Amnezia</strong> tab in the client QR dialog has a <em>Copy Amnezia link</em>
+button. It produces a <code>vpn://…</code> deep link containing the same packed
+container as the Amnezia QR — handy where scanning a QR is inconvenient
+(messengers, welcome texts). The link embeds the client private key and
+PSK, so treat it exactly like the QR: a secret that is handed to the
+device owner only.</p>
 
 
 
