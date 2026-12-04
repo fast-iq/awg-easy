@@ -79,6 +79,11 @@
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
       
+        
+        <a href="#amneziawg-3x-parameters" class="md-skip">
+          Skip to content
+        </a>
+      
     </div>
     <div data-md-component="announce">
       
@@ -640,6 +645,24 @@
       
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AmneziaWG
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -656,6 +679,67 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#amneziawg-3x-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AmneziaWG 3.x parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-client-junk-randomization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-client junk randomization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qr-code-for-the-amnezia-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QR code for the Amnezia app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-may-be-outdated-badge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "Config may be outdated" badge
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -733,6 +817,34 @@
     
   
     Optional Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../per-client-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-Client Firewall
   
 
     
@@ -1836,6 +1948,58 @@
   
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#amneziawg-3x-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AmneziaWG 3.x parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-client-junk-randomization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-client junk randomization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qr-code-for-the-amnezia-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QR code for the Amnezia app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-may-be-outdated-badge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        "Config may be outdated" badge
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1898,6 +2062,56 @@
 <ul>
 <li><a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases">AmneziaWG</a> - Official Client</li>
 </ul>
+<h2 id="amneziawg-3x-parameters"><a class="toclink" href="#amneziawg-3x-parameters">AmneziaWG 3.x parameters</a></h2>
+<p>Admin → Interface exposes the AWG 3.x parameters: <code>HeaderProtectionKey</code>,
+<code>ContentPaddingAddition</code>, <code>RekeyAfterTime</code>, <code>RekeyTimeout</code>,
+<code>RejectAfterTime</code>, <code>KeepaliveTimeout</code>, <code>MaxHandshakeAttempts</code>,
+<code>RandomTrailers</code> and <code>DisableCookies</code>. Each accepts a single number or an
+inclusive range (<code>30</code> or <code>30-90</code>, bounds 0-65535); unset parameters are
+omitted from the config and keep the kernel defaults.</p>
+<ul>
+<li><code>HeaderProtectionKey</code> is a 32-byte base64 key that encrypts packet
+  headers. It must be <strong>identical on both ends</strong> — the panel copies it into
+  every client config automatically. It requires the junk sizes S1-S4 to be
+  at least 12 (validated on save, because its cipher uses the first 12 bytes
+  of each junk prefix as a nonce).</li>
+<li><code>RandomTrailers</code> must also match on both sides and is copied to clients.</li>
+<li>The remaining parameters are per-client on the client page (empty =
+  inherit the value from the server interface). <code>DisableCookies</code> only
+  affects its own side of the tunnel.</li>
+</ul>
+<p>Note: changing any of these values does not affect already-generated
+configs until the client re-downloads it — clients with a stale config
+will fail to handshake when <code>HeaderProtectionKey</code> changes.</p>
+<h2 id="per-client-junk-randomization"><a class="toclink" href="#per-client-junk-randomization">Per-client junk randomization</a></h2>
+<p>While AmneziaWG is active, newly created clients receive their own random
+<code>Jc</code>, <code>Jmin</code> and <code>Jmax</code> junk-train values (Jc 1-128, Jmin 0-1279, Jmax =
+Jmin+1-1280). These parameters are sender-side only, so clients may differ
+from the server — the values de-correlate client traffic from pattern
+analysis. Clients created earlier (or with empty values) keep inheriting
+the interface settings; symmetric parameters (S1-S4, H1-H4, header
+protection) are never randomized per client.</p>
+<h2 id="qr-code-for-the-amnezia-app"><a class="toclink" href="#qr-code-for-the-amnezia-app">QR code for the Amnezia app</a></h2>
+<p>The client QR dialog has a second tab, <strong>Amnezia app QR</strong>. It encodes a JSON
+container (<code>container: "amnezia-awg"</code> with <code>isThirdPartyConfig: true</code>) packed
+as zlib data behind the 12-byte header the Amnezia VPN app scans for — so
+the config can be imported into Amnezia directly instead of pasting the
+<code>.conf</code> text. The classic <code>wg://</code> QR remains available for generic
+WireGuard clients.</p>
+<p>If the container exceeds QR capacity (very large decoy templates), the
+endpoint automatically drops the sender-side <code>I1</code>-<code>I5</code> decoys from the
+embedded config — this never breaks the handshake.</p>
+<p>Note: the container embeds the client private key and PSK, exactly like the
+plain config download — treat the QR image as a secret.</p>
+<h2 id="config-may-be-outdated-badge"><a class="toclink" href="#config-may-be-outdated-badge">"Config may be outdated" badge</a></h2>
+<p>The server records the moment its obfuscation parameters or key pair
+changed (<code>params_changed_at</code>). If a client has not handshaked since that
+moment, its card shows an amber <strong>"Config may be outdated"</strong> hint — this is
+the first thing to check when a client stops connecting after you rotated
+AWG parameters: re-download its QR/.conf and reconnect. The hint clears
+itself as soon as the client handshakes with the new config. On a plain
+WireGuard server (no AWG) it only appears after an interface key rotation,
+which also legitimately breaks all existing clients.</p>
 
 
 

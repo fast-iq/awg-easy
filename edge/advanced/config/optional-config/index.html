@@ -18,7 +18,7 @@
         <link rel="prev" href="../experimental-config/">
       
       
-        <link rel="next" href="../unattended-setup/">
+        <link rel="next" href="../per-client-firewall/">
       
       
         
@@ -78,6 +78,11 @@
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
+      
+        
+        <a href="#docker-and-podman-secrets" class="md-skip">
+          Skip to content
+        </a>
       
     </div>
     <div data-md-component="announce">
@@ -724,6 +729,24 @@
       
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional Configuration
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -741,6 +764,62 @@
 
       </a>
       
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#docker-and-podman-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker and Podman secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../per-client-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-Client Firewall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1836,6 +1915,25 @@
   
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#docker-and-podman-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker and Podman secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1904,6 +2002,12 @@
 <td><code>true</code></td>
 <td>If IPv6 support should be disabled</td>
 </tr>
+<tr>
+<td><code>DISABLE_VERSION_CHECK</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td>Never query GitHub for a newer release (air-gapped or blocked hosts)</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition note">
@@ -1912,6 +2016,22 @@
 <p>You will however still see a IPv6 address in the Web UI, but it won't be used.</p>
 <p>This option can be removed in the future, as more devices support IPv6.</p>
 </div>
+<h2 id="docker-and-podman-secrets"><a class="toclink" href="#docker-and-podman-secrets">Docker and Podman secrets</a></h2>
+<p>Credentials can be read from mounted files instead of environment variables. For each credential that supports it, set either the variable or its <code>_FILE</code> variant (never both). <code>INIT_PASSWORD_FILE</code> is supported; the <code>_FILE</code> value is the path <strong>inside the container</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">awg-easy</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">INIT_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="s">'true'</span>
+<span class="w">            </span><span class="nt">INIT_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
+<span class="w">            </span><span class="nt">INIT_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/run/secrets/admin_password</span>
+<span class="w">        </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin_password</span>
+
+<span class="nt">secrets</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">admin_password</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./secrets/admin_password</span>
+</code></pre></div>
+<p>The file must contain valid UTF-8. One final line ending (LF or CRLF) is removed, all other characters are preserved. Startup fails if both variables are set, the file is unreadable or invalid UTF-8, or the resulting value is empty.</p>
 
 
 
