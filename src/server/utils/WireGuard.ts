@@ -41,6 +41,26 @@ function applyDumpToClients(clients: ClientWithDump[], dump: DumpEntry[]) {
   }
 }
 
+// QR error-correction cascade: AWG payloads far exceed a QR's strongest-ECC
+// capacity, so weaken ECC first and only then consider trimming content.
+const QR_ECC_LEVELS = ['high', 'medium', 'quartile', 'low'] as const;
+
+function tryEncodeQrSvg(data: string): string | null {
+  for (const ecc of QR_ECC_LEVELS) {
+    try {
+      return encodeQR(data, 'svg', { ecc, scale: 2, encoding: 'byte' });
+    } catch {
+      // capacity overflow — try a weaker error correction level
+    }
+  }
+  return null;
+}
+
+/** I1-I5 decoy templates are sender-local decoration — safe to drop. */
+function stripDecoys(config: string): string {
+  return config.replace(/^I[1-5] = .*$/gm, '');
+}
+
 class WireGuard {
   /**
    * UI saves, the cron job, and CLI operations can legitimately
@@ -257,22 +277,48 @@ class WireGuard {
     // Try progressively weaker error correction first; as a last resort drop
     // the I1-I5 decoy templates — they are sender-local decoration, do not
     // need to match the server and never affect the handshake.
-    const eccLevels = ['high', 'medium', 'quartile', 'low'] as const;
-    const tryEncode = (data: string): string | null => {
-      for (const ecc of eccLevels) {
-        try {
-          return encodeQR(data, 'svg', { ecc, scale: 2, encoding: 'byte' });
-        } catch {
-          // capacity overflow — try a weaker error correction level
-        }
-      }
-      return null;
-    };
-
-    const svg =
-      tryEncode(config) ?? tryEncode(config.replace(/^I[1-5] = .*$/gm, ''));
+    const svg = tryEncodeQrSvg(config) ?? tryEncodeQrSvg(stripDecoys(config));
     if (svg === null) {
       throw new Error('Client configuration is too large for a QR code');
+    }
+    return svg;
+  }
+
+  async getClientAmneziaQRCodeSVG({ clientId }: { clientId: ID }) {
+    const wgInterface = await Database.interfaces.get();
+    const userConfig = await Database.userConfigs.get();
+    const client = await Database.clients.get(clientId);
+
+    if (!client) {
+      throw new Error('Client not found');
+    }
+
+    const config = await this.getClientConfiguration({ clientId });
+    const dns = client.dns ?? userConfig.defaultDns;
+
+    const params = {
+      configText: config,
+      iface: wgInterface,
+      client,
+      host: userConfig.host,
+      port: userConfig.port,
+      dns,
+    };
+
+    // the container embeds the whole .conf twice (top level + last_config);
+    // zlib usually brings it under QR capacity, decoy templates are the
+    // first thing to drop when it does not (sender-side only, see above)
+    const payload =
+      tryEncodeQrSvg(buildAmneziaQrPayload(params)) === null
+        ? buildAmneziaQrPayload({
+            ...params,
+            configText: stripDecoys(config),
+          })
+        : buildAmneziaQrPayload(params);
+
+    const svg = tryEncodeQrSvg(payload);
+    if (svg === null) {
+      throw new Error('Amnezia container is too large for a QR code');
     }
     return svg;
   }

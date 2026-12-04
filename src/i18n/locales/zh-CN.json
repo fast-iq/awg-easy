@@ -109,6 +109,8 @@
     "enableClient": "启用客户端",
     "noPrivKey": "此客户端没有已知的私钥，无法创建配置文件",
     "showQR": "显示二维码",
+    "qrStandard": "WireGuard 二维码",
+    "qrAmnezia": "Amnezia 应用二维码",
     "downloadConfig": "下载配置文件",
     "allowedIpsDesc": "指定将通过VPN路由的IP地址（覆盖全局配置）",
     "serverAllowedIpsDesc": "指定服务端将路由到客户端的IP地址范围",

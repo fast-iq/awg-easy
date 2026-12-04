@@ -30,6 +30,7 @@ export default defineConfig({
         'shared/utils/**/*.ts',
         'server/utils/awg-params.ts',
         'server/utils/awg.ts',
+        'server/utils/amneziaQr.ts',
         'server/utils/rateLimit.ts',
         'server/utils/secret.ts',
         'server/utils/template.ts',

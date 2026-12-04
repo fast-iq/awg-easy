@@ -4,8 +4,29 @@
       <slot />
     </template>
     <template #description>
+      <div
+        v-if="amneziaQrCode"
+        class="mb-3 flex items-center justify-center gap-2"
+      >
+        <button
+          v-for="tab in tabs"
+          :key="tab.key"
+          type="button"
+          class="rounded px-3 py-1 text-sm transition"
+          :class="
+            active === tab.key
+              ? 'bg-red-800 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-500'
+          "
+          @click="active = tab.key"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
       <div class="bg-white">
-        <img :src="qrCode" />
+        <img
+          :src="active === 'amnezia' && amneziaQrCode ? amneziaQrCode : qrCode"
+        />
       </div>
     </template>
     <template #actions>
@@ -17,5 +38,21 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ qrCode: string }>();
+const props = defineProps<{
+  qrCode: string;
+  amneziaQrCode?: string;
+}>();
+
+const { t } = useI18n();
+
+const active = ref<'wg' | 'amnezia'>('wg');
+
+const tabs = computed(() =>
+  props.amneziaQrCode
+    ? [
+        { key: 'wg' as const, label: t('client.qrStandard') },
+        { key: 'amnezia' as const, label: t('client.qrAmnezia') },
+      ]
+    : []
+);
 </script>

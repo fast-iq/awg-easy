@@ -68,3 +68,19 @@ from the server — the values de-correlate client traffic from pattern
 analysis. Clients created earlier (or with empty values) keep inheriting
 the interface settings; symmetric parameters (S1-S4, H1-H4, header
 protection) are never randomized per client.
+
+## QR code for the Amnezia app
+
+The client QR dialog has a second tab, **Amnezia app QR**. It encodes a JSON
+container (`container: "amnezia-awg"` with `isThirdPartyConfig: true`) packed
+as zlib data behind the 12-byte header the Amnezia VPN app scans for — so
+the config can be imported into Amnezia directly instead of pasting the
+`.conf` text. The classic `wg://` QR remains available for generic
+WireGuard clients.
+
+If the container exceeds QR capacity (very large decoy templates), the
+endpoint automatically drops the sender-side `I1`-`I5` decoys from the
+embedded config — this never breaks the handshake.
+
+Note: the container embeds the client private key and PSK, exactly like the
+plain config download — treat the QR image as a secret.

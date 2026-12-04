@@ -109,6 +109,8 @@
     "enableClient": "Enable Client",
     "noPrivKey": "This client has no known private key. Cannot create Configuration.",
     "showQR": "Show QR Code",
+    "qrStandard": "WireGuard QR",
+    "qrAmnezia": "Amnezia app QR",
     "downloadConfig": "Download Configuration",
     "allowedIpsDesc": "Which IPs will be routed through the VPN (overrides global config)",
     "serverAllowedIpsDesc": "Which IPs the server will route to the client",
