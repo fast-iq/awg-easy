@@ -31,6 +31,7 @@ export default defineConfig({
         'server/utils/awg-params.ts',
         'server/utils/awg.ts',
         'server/utils/cps.ts',
+        'server/utils/qr.ts',
         'server/utils/amneziaQr.ts',
         'server/utils/rateLimit.ts',
         'server/utils/secret.ts',

@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import debug from 'debug';
-import { encodeQR } from 'qr';
+import { pickQrPayload, stripDecoys, tryEncodeQrSvg } from './qr';
 import type { InterfaceType } from '#db/repositories/interface/types';
 
 const WG_DEBUG = debug('WireGuard');
@@ -41,25 +41,9 @@ function applyDumpToClients(clients: ClientWithDump[], dump: DumpEntry[]) {
   }
 }
 
-// QR error-correction cascade: AWG payloads far exceed a QR's strongest-ECC
-// capacity, so weaken ECC first and only then consider trimming content.
-const QR_ECC_LEVELS = ['high', 'medium', 'quartile', 'low'] as const;
-
-function tryEncodeQrSvg(data: string): string | null {
-  for (const ecc of QR_ECC_LEVELS) {
-    try {
-      return encodeQR(data, 'svg', { ecc, scale: 2, encoding: 'byte' });
-    } catch {
-      // capacity overflow — try a weaker error correction level
-    }
-  }
-  return null;
-}
-
-/** I1-I5 decoy templates are sender-local decoration — safe to drop. */
-function stripDecoys(config: string): string {
-  return config.replace(/^I[1-5] = .*$/gm, '');
-}
+// QR helpers live in server/utils/qr.ts (pure, unit-tested):
+// pickQrPayload (scan-reliability cascade for raw configs), tryEncodeQrSvg
+// (legacy ECC cascade for the Amnezia container), stripDecoys.
 
 class WireGuard {
   /**
@@ -282,16 +266,16 @@ class WireGuard {
   async getClientQRCodeSVG({ clientId }: { clientId: ID }) {
     const config = await this.getClientConfiguration({ clientId });
 
-    // AmneziaWG configs can exceed 2.9 KB (the I1 decoy template alone is
-    // ~2.4 KB) while QR capacity at the strongest ECC is only 1273 bytes.
-    // Try progressively weaker error correction first; as a last resort drop
-    // the I1-I5 decoy templates — they are sender-local decoration, do not
-    // need to match the server and never affect the handshake.
-    const svg = tryEncodeQrSvg(config) ?? tryEncodeQrSvg(stripDecoys(config));
-    if (svg === null) {
+    // Scan-reliability cascade (see server/utils/qr.ts): a full CPS config is
+    // ~2.9 KB and lands on QR version 40, which phones misread off a screen —
+    // the app then reports a bogus "unknown section in Config". Degrade the
+    // payload (compact decoys, then stripped) instead of emitting a QR that
+    // cannot be scanned. The .conf download and vpn:// link keep full fidelity.
+    const selection = pickQrPayload(config);
+    if (selection === null) {
       throw new Error('Client configuration is too large for a QR code');
     }
-    return svg;
+    return selection.svg;
   }
 
   async #amneziaContainerParams(clientId: ID) {

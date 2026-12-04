@@ -129,3 +129,16 @@ container as the Amnezia QR — handy where scanning a QR is inconvenient
 (messengers, welcome texts). The link embeds the client private key and
 PSK, so treat it exactly like the QR: a secret that is handed to the
 device owner only.
+
+### QR scannability
+
+A full CPS config (~2.9 KB) would need a version-40 QR code (177×177 modules),
+which phone cameras misread off a screen — the AmneziaWG app then shows a
+misleading "unknown section in Config" error for a perfectly valid config.
+The panel therefore never encodes QR codes denser than version 30: if the
+full config does not fit, the decoy templates `I1`-`I5` are replaced in the
+QR with a short generic TLS-like template (junk sizes, paddings and magic
+headers are kept, so the client still obfuscates traffic — only the mimicry
+fidelity of the first bytes is reduced). The downloaded `.conf` file and the
+`vpn://` share link always contain the full-fidelity config — prefer them
+for clients that must exactly match the generated profile.
