@@ -18,7 +18,7 @@ const db = drizzle({ client, schema });
 const dbAdminReset = defineCommand({
   meta: {
     name: 'db:admin:reset',
-    description: 'Reset the admin user',
+    description: 'Reset the admin user password and TOTP settings',
   },
   args: {
     password: {
@@ -62,6 +62,10 @@ const dbAdminReset = defineCommand({
         .update(schema.user)
         .set({
           password: hash,
+          // a lost TOTP device would otherwise lock the admin out for good
+          // even after a password reset (upstream #2461)
+          totpVerified: false,
+          totpKey: null,
         })
         .where(eq(schema.user.id, 1));
 
