@@ -490,15 +490,19 @@ export function genCpsProfile(
   // junk train
   let jc = 4 + rnd(-1, 1);
   jc = Math.max(1, Math.min(15, jc));
-  const jminRanges = { low: [64, 256], medium: [128, 512], high: [256, 768] };
-  const jmaxRanges = {
+  const jminRanges: Record<CpsIntensity, [number, number]> = {
+    low: [64, 256],
+    medium: [128, 512],
+    high: [256, 768],
+  };
+  const jmaxRanges: Record<CpsIntensity, [number, number]> = {
     low: [256, 512],
     medium: [512, 1024],
     high: [768, 1280],
   };
   const [jminLo, jminHi] = jminRanges[intensity];
   const [jmaxLo, jmaxHi] = jmaxRanges[intensity];
-  let jmin = rnd(jminLo, jminHi);
+  const jmin = rnd(jminLo, jminHi);
   let jmax = rnd(jmaxLo, jmaxHi);
   if (jmax < jmin + 64) jmax = jmin + 64 + rnd(64, 256);
 

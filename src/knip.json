@@ -1,13 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "include": [
-    "dependencies",
-    "exports",
-    "types"
-  ],
-  "ignore": [
-    "i18n/localeDetector.ts"
-  ],
+  "include": ["dependencies", "exports", "types"],
+  "ignore": ["i18n/localeDetector.ts"],
   "ignoreDependencies": [
     "@heroicons/vue",
     "@nuxt/devtools",
@@ -18,48 +12,21 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
-    "app/utils/types.ts": [
-      "types"
-    ],
-    "server/database/repositories/**/types.ts": [
-      "types"
-    ],
-    "server/database/sqlite.ts": [
-      "exports"
-    ],
-    "server/utils/Database.ts": [
-      "exports"
-    ],
-    "server/utils/WireGuard.ts": [
-      "exports"
-    ],
-    "server/utils/blockMonitor.ts": [
-      "exports"
-    ],
-    "server/utils/firewall.ts": [
-      "exports"
-    ],
-    "server/utils/password.ts": [
-      "exports"
-    ],
-    "server/utils/types.ts": [
-      "exports",
-      "types"
-    ],
-    "shared/utils/blockrisk.ts": [
-      "exports"
-    ],
-    "server/database/repositories/client/types.ts": [
-      "types",
-      "exports"
-    ]
+    "app/utils/types.ts": ["types"],
+    "server/database/repositories/**/types.ts": ["types"],
+    "server/database/sqlite.ts": ["exports"],
+    "server/utils/Database.ts": ["exports"],
+    "server/utils/WireGuard.ts": ["exports"],
+    "server/utils/blockMonitor.ts": ["exports"],
+    "server/utils/firewall.ts": ["exports"],
+    "server/utils/password.ts": ["exports"],
+    "server/utils/types.ts": ["exports", "types"],
+    "shared/utils/blockrisk.ts": ["exports"],
+    "server/database/repositories/client/types.ts": ["types", "exports"]
   },
   "workspaces": {
     ".": {
-      "project": [
-        "{app,server,shared,i18n}/**/*.{ts,vue,css}",
-        "*.{ts,mjs,js}"
-      ]
+      "project": ["{app,server,shared,i18n}/**/*.{ts,vue,css}", "*.{ts,mjs,js}"]
     }
   }
 }
