@@ -436,9 +436,10 @@ const _generateCps = useSubmit(
   {
     // nothing is persisted here — the generated set only fills the form,
     // the admin reviews it and presses the normal Save button
-    revert: (ok: boolean, res: any) => {
-      if (ok && res?.params && data.value) {
-        Object.assign(data.value, res.params);
+    revert: async (ok: boolean, res?: unknown) => {
+      const params = (res as { params?: Record<string, unknown> })?.params;
+      if (ok && params && data.value) {
+        Object.assign(data.value, params);
       }
     },
     successMsg: t('admin.interface.cpsGenerated'),

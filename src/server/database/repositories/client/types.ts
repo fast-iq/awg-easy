@@ -1,6 +1,6 @@
+import { isIP } from 'node:net';
 import type { InferSelectModel } from 'drizzle-orm';
 import z from 'zod';
-import { isIP } from 'node:net';
 
 import type { client } from './schema';
 

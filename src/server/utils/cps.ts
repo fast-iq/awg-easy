@@ -252,8 +252,8 @@ function alignTo128(n: number): number {
 function getHost(poolKey: string, customHost: string): string {
   const custom = customHost.trim();
   if (custom !== '') return custom;
-  const pool = HOST_POOLS[poolKey] ?? HOST_POOLS.quic_initial;
-  return pool[rnd(0, pool.length - 1)];
+  const pool = HOST_POOLS[poolKey] ?? HOST_POOLS.quic_initial ?? [];
+  return pool[rnd(0, pool.length - 1)] ?? 'example.com';
 }
 
 function mkQuicInitial(poolKey: string, iv: number, host: string): string {

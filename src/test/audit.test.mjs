@@ -2,10 +2,10 @@
 // order, action filter, and the 90-day retention prune. The service is
 // imported straight from its TypeScript source (same pattern as the traffic
 // tests), so coverage instruments the real file.
-import { createClient } from '@libsql/client';
-import { drizzle } from 'drizzle-orm/libsql';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import { expect, test } from 'vitest';
 import { AuditService } from '../server/database/repositories/audit/service';
 

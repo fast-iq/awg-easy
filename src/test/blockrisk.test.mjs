@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
+import { scanRangesText, scanZipDump } from '../server/utils/blockMonitor';
 import {
   createScanState,
   scanLine,
@@ -14,7 +15,6 @@ import {
   isIPv4String,
   cidrToRange,
 } from '#shared/utils/blockrisk';
-import { scanRangesText, scanZipDump } from '../server/utils/blockMonitor';
 
 function streamFromText(text) {
   const bytes = strToU8(text);

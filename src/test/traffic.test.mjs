@@ -3,10 +3,10 @@
 // TrafficService is imported straight from its TypeScript source (vitest/oxc
 // transforms it; `#db` is type-only and aliased), so coverage instruments the
 // real file.
-import { createClient } from '@libsql/client';
-import { drizzle } from 'drizzle-orm/libsql';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import { expect, test } from 'vitest';
 import { TrafficService } from '../server/database/repositories/traffic/service';
 

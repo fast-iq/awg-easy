@@ -1,15 +1,15 @@
 import { parseCidr } from 'cidr-tools';
 import { stringifyIp } from 'ip-bigint';
 import { isIPv6 } from 'is-ip';
-import type { ClientType } from '#db/repositories/client/types';
-import type { InterfaceType } from '#db/repositories/interface/types';
-import type { UserConfigType } from '#db/repositories/userConfig/types';
-import type { HooksType } from '#db/repositories/hooks/types';
 import {
   buildAwgLines,
   clientAwgParameters,
   interfaceAwgParameters,
 } from './awg';
+import type { ClientType } from '#db/repositories/client/types';
+import type { InterfaceType } from '#db/repositories/interface/types';
+import type { UserConfigType } from '#db/repositories/userConfig/types';
+import type { HooksType } from '#db/repositories/hooks/types';
 
 type Options = {
   enableIpv6?: boolean;
