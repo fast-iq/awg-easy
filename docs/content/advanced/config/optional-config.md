@@ -21,3 +21,24 @@ You will however still see a IPv6 address in the Web UI, but it won't be used.
 This option can be removed in the future, as more devices support IPv6.
 
 ///
+
+## Docker and Podman secrets
+
+Credentials can be read from mounted files instead of environment variables. For each credential that supports it, set either the variable or its `_FILE` variant (never both). `INIT_PASSWORD_FILE` is supported; the `_FILE` value is the path **inside the container**:
+
+```yaml
+services:
+    awg-easy:
+        environment:
+            INIT_ENABLED: "true"
+            INIT_USERNAME: admin
+            INIT_PASSWORD_FILE: /run/secrets/admin_password
+        secrets:
+            - admin_password
+
+secrets:
+    admin_password:
+        file: ./secrets/admin_password
+```
+
+The file must contain valid UTF-8. One final line ending (LF or CRLF) is removed, all other characters are preserved. Startup fails if both variables are set, the file is unreadable or invalid UTF-8, or the resulting value is empty.
