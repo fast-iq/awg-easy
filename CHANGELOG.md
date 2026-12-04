@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.1] - 2026-12-04
+
+### Fixed
+
+- QR codes are never encoded denser than version 30: a full CPS config (multi-KB `I1` decoy template) produced an unreadable v40 code, ZXing handed the app garbled text and the AmneziaWG client reported "unknown section in Config" for a valid config. `server/utils/qr.ts` now compacts or drops decoy templates for the QR only — the downloaded `.conf` and `vpn://` links stay byte-exact (8854f57)
+- Startup log noise: SSE snapshot polling and the per-minute traffic sampler no longer print one stack trace per failure while the WireGuard interface is still coming up — a single warning on the failing transition plus a recovery line
+
 ## [15.1.0] - 2025-07-01
 
 ### Added

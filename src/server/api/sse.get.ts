@@ -12,6 +12,10 @@ export default definePermissionEventHandler(
       start(controller) {
         let lastSnapshot = '';
         let closed = false;
+        // While the interface is starting (or briefly down across a
+        // restart), the dump fails on every 1s poll. Log the transition
+        // once and a recovery line — not one stack per second.
+        let snapshotHealthy = true;
 
         const enqueue = (chunk: string) => {
           if (closed) return;
@@ -27,13 +31,22 @@ export default definePermissionEventHandler(
             const clients = isAdmin
               ? await WireGuard.getAllClients()
               : await WireGuard.getClientsForUser(user.id);
+            if (!snapshotHealthy) {
+              snapshotHealthy = true;
+              console.log('SSE client snapshots recovered.');
+            }
             const snapshot = JSON.stringify(clients);
             if (snapshot !== lastSnapshot) {
               lastSnapshot = snapshot;
               enqueue(`data: ${snapshot}\n\n`);
             }
           } catch (err) {
-            console.warn(`SSE client snapshot failed: ${err}`);
+            if (snapshotHealthy) {
+              snapshotHealthy = false;
+              console.warn(
+                `SSE client snapshot failed (repeats suppressed until recovery): ${err}`
+              );
+            }
           }
         };
 

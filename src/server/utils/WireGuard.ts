@@ -53,6 +53,8 @@ class WireGuard {
    * applied. Every saveConfig appends to this chain and awaits its own link.
    */
   #saveConfigLock: Promise<void> = Promise.resolve();
+  /** Transitions-only logging for the once-a-minute traffic sampler. */
+  #trafficSampleHealthy = true;
 
   /**
    * Save and sync config
@@ -469,9 +471,18 @@ class WireGuard {
         samples,
         new Date().toISOString().slice(0, 10)
       );
+      if (!this.#trafficSampleHealthy) {
+        this.#trafficSampleHealthy = true;
+        console.log('Traffic sampling recovered.');
+      }
     } catch (err) {
       WG_DEBUG('Traffic sampling failed.');
-      console.error(err);
+      // The dump also fails during interface startup/restart windows; a
+      // cron fires it every minute, so log the transition only.
+      if (this.#trafficSampleHealthy) {
+        this.#trafficSampleHealthy = false;
+        console.error('Traffic sampling failed (repeats suppressed):', err);
+      }
     }
     // One Time Link Feature
     for (const client of clients) {
