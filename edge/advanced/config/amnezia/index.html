@@ -757,6 +757,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Sharing via vpn:// link">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qr-scannability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QR scannability
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2040,6 +2057,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Sharing via vpn:// link">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qr-scannability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QR scannability
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2184,6 +2218,17 @@ container as the Amnezia QR — handy where scanning a QR is inconvenient
 (messengers, welcome texts). The link embeds the client private key and
 PSK, so treat it exactly like the QR: a secret that is handed to the
 device owner only.</p>
+<h3 id="qr-scannability"><a class="toclink" href="#qr-scannability">QR scannability</a></h3>
+<p>A full CPS config (~2.9 KB) would need a version-40 QR code (177×177 modules),
+which phone cameras misread off a screen — the AmneziaWG app then shows a
+misleading "unknown section in Config" error for a perfectly valid config.
+The panel therefore never encodes QR codes denser than version 30: if the
+full config does not fit, the decoy templates <code>I1</code>-<code>I5</code> are replaced in the
+QR with a short generic TLS-like template (junk sizes, paddings and magic
+headers are kept, so the client still obfuscates traffic — only the mimicry
+fidelity of the first bytes is reduced). The downloaded <code>.conf</code> file and the
+<code>vpn://</code> share link always contain the full-fidelity config — prefer them
+for clients that must exactly match the generated profile.</p>
 
 
 
