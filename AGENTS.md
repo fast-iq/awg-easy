@@ -125,6 +125,9 @@
 - ~~`session.ts:15` — сессии без истечения срока~~ — **исправлено 2026-09-26** (пункт 17).
 
 **Баги:**
+- `server/routes/cnf/[oneTimeLink].ts` + `oneTimeLink/service.ts` — **ПРОСРОЧЕННАЯ OTP-ссылка раздаёт конфиг вечно**: `findByOneTimeLink` не фильтрует по `expiresAt`, и сам роут `expiresAt` не проверяет; `erase()` лишь сдвигает `expiresAt` (строка живёт). Любой когда-либо использованный/истёкший ссылочный токен работает неограниченно. Фикс из upstream #2661: проверять `expiresAt`, отдавать 410.
+- `oneTimeLink/service.ts:generate()` — повторная генерация OTP для клиента, у которого строка уже есть в таблице (после первого использования `erase()` строку оставляет; удаляет её только удаление клиента), → INSERT по существующему PK → UNIQUE constraint → 500. Фикс из upstream #2370: `onConflictDoUpdate { set: { oneTimeLink, expiresAt } }`.
+- (Проверено 2026-12-04, НЕ баг: `GET /api/client/:id` приватные ключи НЕ отдаёт — `findById` в `client/service.ts` уже режет `privateKey/preSharedKey` через `columns:false`; upstream-фикс #2822 у нас уже есть.)
 - ~~`client/service.ts:208,273` — `userId: 1` захардкожен~~ — **исправлено 2026-09-26** (пункт 19).
 - ~~`client/[clientId]/index.get.ts:13` — `checkPermissions(result)` вызывается ДО проверки `if (!result)`~~ — **исправлено 2026-09-26** во всех 8 endpoint'ах `[clientId]`.
 - ~~`WireGuard.ts:19` — миграции через `process.cwd()`~~ — **исправлено 2026-09-26** (пункт 20).
