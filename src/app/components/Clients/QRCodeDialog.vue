@@ -28,6 +28,23 @@
           :src="active === 'amnezia' && amneziaQrCode ? amneziaQrCode : qrCode"
         />
       </div>
+      <div
+        v-if="active === 'amnezia' && amneziaLinkUrl"
+        class="mt-3 flex justify-center"
+      >
+        <button
+          type="button"
+          class="rounded bg-gray-100 px-3 py-1 text-sm text-gray-600 transition hover:bg-gray-200 dark:bg-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-500"
+          :disabled="copying"
+          @click="copyAmneziaLink"
+        >
+          {{
+            copied
+              ? $t('client.amneziaLinkCopied')
+              : $t('client.amneziaLinkCopy')
+          }}
+        </button>
+      </div>
     </template>
     <template #actions>
       <DialogClose>
@@ -41,11 +58,29 @@
 const props = defineProps<{
   qrCode: string;
   amneziaQrCode?: string;
+  amneziaLinkUrl?: string;
 }>();
 
 const { t } = useI18n();
 
 const active = ref<'wg' | 'amnezia'>('wg');
+const copying = ref(false);
+const copied = ref(false);
+
+async function copyAmneziaLink() {
+  if (!props.amneziaLinkUrl) return;
+  try {
+    copying.value = true;
+    const link = await $fetch<string>(props.amneziaLinkUrl);
+    await navigator.clipboard.writeText(link);
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 2000);
+  } catch (e) {
+    console.error('Failed to fetch Amnezia link', e);
+  } finally {
+    copying.value = false;
+  }
+}
 
 const tabs = computed(() =>
   props.amneziaQrCode

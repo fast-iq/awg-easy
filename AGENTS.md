@@ -13,15 +13,15 @@
 
 ## Команды
 
-| Команда | Назначение |
-|---|---|
-| `pnpm install` (в `src/`) | установка зависимостей |
-| `pnpm typecheck` | nuxt typecheck (vue-tsc) |
-| `pnpm lint` | eslint . |
-| `pnpm format:check` / `pnpm format` | prettier check/write |
-| `pnpm build` | nuxt build + cli:build (esbuild) |
-| `pnpm test` | vitest run (юнит-тесты в `src/test/`) |
-| `pnpm check:all` | typecheck + lint + format:check + build |
+| Команда                             | Назначение                              |
+| ----------------------------------- | --------------------------------------- |
+| `pnpm install` (в `src/`)           | установка зависимостей                  |
+| `pnpm typecheck`                    | nuxt typecheck (vue-tsc)                |
+| `pnpm lint`                         | eslint .                                |
+| `pnpm format:check` / `pnpm format` | prettier check/write                    |
+| `pnpm build`                        | nuxt build + cli:build (esbuild)        |
+| `pnpm test`                         | vitest run (юнит-тесты в `src/test/`)   |
+| `pnpm check:all`                    | typecheck + lint + format:check + build |
 
 ## Правила
 
@@ -78,7 +78,7 @@
 
 13. **Все 8 typecheck-ошибок исправлены** (commit `dabfc89`):
     - `Update.vue` — в `v-if` добавлен guard `globalStore.information?.latestRelease &&` (3× TS18047 possibly null).
-    - `useSubmit.ts` — **убраны generics nitropack** (`NitroFetchRequest`/`NitroFetchOptions`/`TypedInternalResponse`) — они давали TS2321 "Excessive stack depth" на КАЖДОМ из 22 call sites (login.vue, me.vue, admin/* и т.д.). Заменены на простые типы `(url: any, options: any, opts: SubmitOpts)`. Runtime-поведение не изменилось.
+    - `useSubmit.ts` — **убраны generics nitropack** (`NitroFetchRequest`/`NitroFetchOptions`/`TypedInternalResponse`) — они давали TS2321 "Excessive stack depth" на КАЖДОМ из 22 call sites (login.vue, me.vue, admin/\* и т.д.). Заменены на простые типы `(url: any, options: any, opts: SubmitOpts)`. Runtime-поведение не изменилось.
     - `admin/interface.vue:259` — `_restartInterface()` → `_restartInterface(undefined)` (TS2554).
     - `nuxt.config.ts` — удалены 13 локалей (de/es/it/fr/ko/ru/uk/zh-CN/zh-HK/pl/pt-BR/tr/bn/id) без JSON-файлов → фикс TS2740 в `i18n.config.ts`; удалён неизвестный `bundle.optimizeTranslationDirective` (TS2353, опции нет в @nuxtjs/i18n 10.x).
     - `sqlite.ts:117` — добавлен метод `updateAwgParams(AwgObfuscationParams)` в `InterfaceService` (partial-обновление только AWG-полей), вместо `update(awgParams)` который ждал полный `InterfaceUpdateType` (TS2345).
@@ -105,7 +105,7 @@
 19. **`userId: 1` → реальный user** (`client/service.ts`, `client/index.post.ts`, `setup/migrate.post.ts`): `create()` принимает `userId` (из `getCurrentUser().id`), `createFromExisting()` — опциональный `userId` (миграция атрибутирует первому/админ-пользователю).
 20. **Путь к миграциям** (`sqlite.ts`): `process.cwd()/server/database/migrations` → `path.join(__dirname, 'migrations')` через `fileURLToPath(import.meta.url)` — не зависит от cwd (в Docker `/app/server/database/migrations`).
 21. **Сортировка клиентов на бэкенде** (`WireGuard.ts`, `client/index.get.ts`, `ClientQuerySchema`, `stores/clients.ts`): query param `sort=asc|desc`, сортировка по name в `#attachDump()` (generic, тип клиента сохраняется); клиентский `sortByProperty` удалён из store и `math.ts`; `Sort.vue` без изменений (computed в searchParams + refresh).
-22. **Ссылки evoll → fast-iq**: 18 файлов (README, contributing.md, docs/**, ISSUE_TEMPLATE, mkdocs.yml, deploy.yml owner-checks, комментарий в nuxt.config.ts, error message в WireGuard.ts).
+22. **Ссылки evoll → fast-iq**: 18 файлов (README, contributing.md, docs/\*\*, ISSUE_TEMPLATE, mkdocs.yml, deploy.yml owner-checks, комментарий в nuxt.config.ts, error message в WireGuard.ts).
 23. **Обновление зависимостей** (`package.json` + lock): `vue: latest → ^3.5.43`, nuxt ^3.21.11, zod ^4.6.5, @nuxtjs/i18n ^10.6.0, pinia ^3.0.4, vue3-apexcharts ^1.11.1, otpauth ^9.5.2, semver ^7.8.5, @nuxt/eslint ^1.17.0, drizzle-kit ^0.31.11, prettier ^3.9.9, tsx ^4.23.15, vue-tsc ^3.3.11, @types/semver ^7.8.0. НЕ тронуто: drizzle-orm 0.44 (changelog breaking не проверен), @libsql/client 0.15, argon2, esbuild, citty, js-sha256, qr, is-cidr (major/0.x — рисковано).
 24. **`cli/build.js`** — плагин "make-all-packages-external" ломался на Windows (regex `[^\./]` матчит полный путь entry point → "entry point cannot be marked as external"). Заменён на явный список `external: [...]` (drizzle, libsql, citty и т.д.).
 25. **i18n проверено**: в бандл попадает только `en.json` (импорт в `i18n.config.ts`), остальные 14 локалей (~130 КБ) не грузятся — ок.
@@ -120,11 +120,13 @@
 ### Найденные проблемы (НЕ исправлены, требуют решения)
 
 **Безопасность:**
+
 - ~~`oneTimeLink/service.ts:49` — OTP-ссылки через `Math.random()`+CRC32~~ — **исправлено 2026-09-26**: `crypto.randomBytes(16)`.
 - ~~`session.ts` — нет rate limiting на `/api/session` (POST), есть TODO про timing attack при Basic auth~~ — **исправлено 2026-09-26** (пункты 16, 18).
 - ~~`session.ts:15` — сессии без истечения срока~~ — **исправлено 2026-09-26** (пункт 17).
 
 **Баги:**
+
 - `server/routes/cnf/[oneTimeLink].ts` + `oneTimeLink/service.ts` — **ПРОСРОЧЕННАЯ OTP-ссылка раздаёт конфиг вечно**: `findByOneTimeLink` не фильтрует по `expiresAt`, и сам роут `expiresAt` не проверяет; `erase()` лишь сдвигает `expiresAt` (строка живёт). Любой когда-либо использованный/истёкший ссылочный токен работает неограниченно. Фикс из upstream #2661: проверять `expiresAt`, отдавать 410.
 - `oneTimeLink/service.ts:generate()` — повторная генерация OTP для клиента, у которого строка уже есть в таблице (после первого использования `erase()` строку оставляет; удаляет её только удаление клиента), → INSERT по существующему PK → UNIQUE constraint → 500. Фикс из upstream #2370: `onConflictDoUpdate { set: { oneTimeLink, expiresAt } }`.
 - (Проверено 2026-12-04, НЕ баг: `GET /api/client/:id` приватные ключи НЕ отдаёт — `findById` в `client/service.ts` уже режет `privateKey/preSharedKey` через `columns:false`; upstream-фикс #2822 у нас уже есть.)
@@ -134,6 +136,7 @@
 - `Dockerfile:72-75` — libsql через npm отдельно от pnpm — **оставлено как есть** (работает, осознанный выбор; см. пункт 26).
 
 **Оптимизации:**
+
 - ~~`WireGuard.ts` — `clients.find()` внутри `forEach` по dump = O(n²)`~~ — **исправлено 2026-09-26**: хелпер `applyDumpToClients()`.
 - `app/pages/index.vue:47` — поллинг `/api/client` раз в 1000 мс; есть TODO про websocket.
 - ~~`stores/clients.ts` — сортировка на клиенте~~ — **исправлено 2026-09-26** (пункт 21). История графиков всё ещё теряется при перезагрузке (хранится в памяти браузера) — осознано, не баг.
@@ -141,29 +144,33 @@
 - ~~`release.ts` — semver без обработки префикса `v`~~ — **исправлено 2026-09-26**.
 
 **Дубли/мёртвый код:**
+
 - ~~`validateAwgParams`, иконки, `UI_CHART_TYPES`, `sortByProperty`~~ — **удалено 2026-09-26**.
 
 **Ссылки на старый репозиторий evoll/awg-easy:**
+
 - ~~ВСЕ ссылки (src + README + docs + templates + workflows)~~ — **исправлено 2026-09-26** (пункт 22).
 
 ### Осталось из таблицы зависимостей (не обновлено, намеренно):
-| Пакет | Сейчас | Почему не обновил |
-|---|---|---|
-| drizzle-orm | ^0.44.7 | 0.45 — minor в 0.x = потенциально breaking; проверить changelog + `drizzle-kit generate` перед апгрейдом |
-| @libsql/client | ^0.15.15 | 0.18 — то же самое, native-бинарники |
-| argon2 | ^0.44.0 | native, 0.45 проверить на альпине |
-| esbuild | ^0.25.11 | cli:build + nuxt; проверить target node24 |
-| citty | ^0.1.6 | 0.2 — API CLI может измениться |
-| js-sha256 | ^0.11.1 | major 1.x, API sha256() проверить |
-| qr | ^0.5.2 | 0.7 — API encodeQR проверить |
-| is-cidr | ^6.0.1 | major 7, ядро IP-логики |
-| prettier-plugin-tailwindcss | ^0.7.1 | 0.8 может переформатить весь проект |
+
+| Пакет                       | Сейчас   | Почему не обновил                                                                                        |
+| --------------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| drizzle-orm                 | ^0.44.7  | 0.45 — minor в 0.x = потенциально breaking; проверить changelog + `drizzle-kit generate` перед апгрейдом |
+| @libsql/client              | ^0.15.15 | 0.18 — то же самое, native-бинарники                                                                     |
+| argon2                      | ^0.44.0  | native, 0.45 проверить на альпине                                                                        |
+| esbuild                     | ^0.25.11 | cli:build + nuxt; проверить target node24                                                                |
+| citty                       | ^0.1.6   | 0.2 — API CLI может измениться                                                                           |
+| js-sha256                   | ^0.11.1  | major 1.x, API sha256() проверить                                                                        |
+| qr                          | ^0.5.2   | 0.7 — API encodeQR проверить                                                                             |
+| is-cidr                     | ^6.0.1   | major 7, ядро IP-логики                                                                                  |
+| prettier-plugin-tailwindcss | ^0.7.1   | 0.8 может переформатить весь проект                                                                      |
 
 ## Обновление зависимостей
 
 Выполнено 2026-09-26 (пункт 23): vue зафиксирован на `^3.5.43`, обновлены nuxt/zod/i18n/pinia/vue3-apexcharts/otpauth/semver/eslint-экосистема/prettier/tsx/vue-tsc/drizzle-kit. Проверено локально: typecheck ✅, lint ✅, format:check ✅, build ✅ (Node 24).
 
 ### НЕ обновлять (см. таблицу выше "Осталось из таблицы зависимостей"):
+
 - nuxt → 4.x (major, breaking)
 - pinia → 4.x (major)
 - apexcharts → 7.x (major + vue3-apexcharts может не поддерживать)
@@ -184,7 +191,7 @@
 32. **Smoke test** (`deploy-pr.yml`): после сборки amd64-образа — `docker run` + curl `/api/information` (30 попыток × 2с). Ловит "собралось, но не стартует" до edge/prod.
 33. **Root pnpm audit** (`lint.yml`, job `security-audit`): добавлен второй шаг — аудит корневого `package.json` (prettier и dev-тулзы) на critical.
 34. **Permissions hardening** (все workflow'ы): workflow-level `permissions: contents: read`; job-level least-privilege (`packages: write` только в deploy, `security-events: write` в CodeQL, `contents: write` в docs/lockfile). Уменьшает blast radius если action скомпрометирован.
-35. **Action version bump** (deploy-*.yml): `actions/checkout@v5 → @v6`, `docker/setup-buildx-action@v3 → @v4.4.1`, `docker/build-push-action@v6 → @v7.4.0` — все Node 24 compatible, устраняет deprecation warnings.
+35. **Action version bump** (deploy-\*.yml): `actions/checkout@v5 → @v6`, `docker/setup-buildx-action@v3 → @v4.4.1`, `docker/build-push-action@v6 → @v7.4.0` — все Node 24 compatible, устраняет deprecation warnings.
 36. **Trivy CVE ignore list** (`.trivyignore` + `docker-image.yml`): файл `.trivyignore` с 5 HIGH CVE по одной на строку, `trivyignores: .trivyignore` в action. CVE: brace-expansion ×2 + ip-address + tar в npm-internal node_modules (base image, не чинится pnpm override), drizzle-orm 0.44.7 (0.45 potentially breaking). **ВАЖНО**: `trivyignores` — это путь к файлу (ignorefile), НЕ comma-separated список CVE ID. `.trivyyml` с `skipDirs` удалён — skipDirs НЕ работает для node-pkg scanning.
 37. **Удалён pnpm override `brace-expansion >=5.0.9`** (`src/package.json`): ломал ESLint — minimatch 3.x ожидает старый API brace-expansion, а override подменял его на 5.x с несовместимым интерфейсом (`expand is not a function`). CVE в brace-expansion находятся в npm-internal node_modules (base image) и НЕ чинятся pnpm override. Заменён на `trivyignores` в workflow (пункт 36). Lockfile перегенерирован.
 38. **`install.sh` (корень)** — идемпотентный установщик «голая Debian 13/Ubuntu → контейнер awg-easy»: детект ОС (`/etc/os-release`, ID/VERSION_CODENAME/UBUNTU_CODENAME для деривативов) + архитектуры (только amd64/arm64 — arm/v7 снят с CI); официальный Docker apt-репо (download.docker.com, GPG в `/etc/apt/keyrings/docker.asc`, для distro `docker.io` репо НЕ добавляется — конфликт пакетов); Compose v2 → fallback на бинарь с GitHub releases в `/usr/local/lib/docker/cli-plugins/`; `systemctl enable --now docker` + ожидание `docker info` (15×2с); полный `apt-get upgrade` (флаг `--no-upgrade`), sysctl `/etc/sysctl.d/99-awg-easy.conf` (ip_forward), UFW-порты если активен, предупреждение о чужом контейнере `awg-easy`, health-check `GET :51821/api/information` (30×2с, при провале — `docker logs --tail 20` и exit 1). Флаги: `--build` (сборка из чекаута, иначе pull ghcr), `--tag`, `--dir`, `--no-upgrade`; режим запуска: файл → `exec sudo -E bash`, пайп curl|bash → `sudo -v` + обёртка `root_cmd`. Compose-файл: локальный копируется, существующий сохраняется (правки не затираются), иначе curl с raw.githubusercontent; тег через sed (проверено, идемпотентно). **При коммите: `git add --chmod=+x install.sh`** (на win32 git не ставит executable-бит автоматически). Синтаксис проверен `bash -n` (Git Bash), `--help` и sed-замена протестированы; полный прогон — только на реальном Linux (здесь Docker/Node нет).
@@ -227,7 +234,7 @@
 53. **Клиент-роутер с LAN за ним + достижимость устройств по адресу** (запрос: «клиент сервера является роутером, за ним другая сеть, хотел подключаться к устройствам, зная адрес»):
     - **Уже существовало в коде** (нашёл при исследовании): поле `serverAllowedIps` клиента (zod + json-колонка `server_allowed_ips` + UI FormArrayField на `clients/[id].vue:56-61` + переводы во всех 15 локалях) и `wg.generateServerPeer` (wgHelper.ts:40-44) включает `serverAllowedIps` в серверный `[Peer] AllowedIPs`. Т.е. базовая механика была — не хватало живых маршрутов и валидации.
     - **Проверено живьём (VPS)**: `net.ipv4.ip_forward = 1` в netns контейнера ✓ (forwarding между пирами работает); wg-quick в образе при `up` добавляет маршруты для ВСЕХ peer AllowedIPs (linux.bash:339, `sort -nr -k 2 -t /`); `wg showconf` из vanilla `wg` в awg-контейнере → `Unable to access interface: Not supported` (amneziawg-go UAPI — не важно, конфиг читается из файла).
-    - **Пробел №1 — маршруты**: `saveConfig()` применяет пиров через `wg syncconf` (крипто-роутинг живо), но `ip route add` делает только `wg-quick up` → после правки в UI подсеть *принималась*, но не *маршрутизировалась* до Restart интерфейса/рестарта контейнера. **Фикс**: `wg.routeReplace(cidr, infName)` в wgHelper (`ip route replace … dev …`) + `#ensureSiteRoutes()` в `WireGuard.saveConfig()` (после sync; только enabled-клиенты; ошибки — `console.warn`, не валят сохранение). Startup() не тронут — там `wg-quick up` сам добавляет маршруты.
+    - **Пробел №1 — маршруты**: `saveConfig()` применяет пиров через `wg syncconf` (крипто-роутинг живо), но `ip route add` делает только `wg-quick up` → после правки в UI подсеть _принималась_, но не _маршрутизировалась_ до Restart интерфейса/рестарта контейнера. **Фикс**: `wg.routeReplace(cidr, infName)` в wgHelper (`ip route replace … dev …`) + `#ensureSiteRoutes()` в `WireGuard.saveConfig()` (после sync; только enabled-клиенты; ошибки — `console.warn`, не валят сохранение). Startup() не тронут — там `wg-quick up` сам добавляет маршруты.
     - **Пробел №2 — валидация**: `serverAllowedIps` раньше принимал любые строки (min(1)) — а теперь значения попадают в shell-команду → **вектор инъекции**. **Фикс**: `isValidRouteTarget()` в `server/utils/types.ts` (авто-импорт, как `t`/`safeStringRefine`): `!BLOCKED.has(v) && (isCidr(v) !== 0 || isCidr(`${v}/32`) !== 0)` — второй чек позволяет **одиночные IP** (host route), при этом строгий (отклоняет `999.1.1.1`, `192.168.1.`, `192.168.1.0/99`, `abc` — проверено на реальном is-cidr 6.0.1; `ipVersion` из ip-bigint НЕ использовать — ленивый, пропускает `/99` и хвостовую точку). Заблокированы `0.0.0.0/0` и `::/0` (иначе `ip route replace 0.0.0.0/0 dev wg0` убьёт сеть контейнера, а wg-quick на сервере сделает fwmark-данс дефолт-маршрута). Применено: (а) zod `.refine` в `client/types.ts` → 400 с `zod.interface.cidrValid` («CIDR must be valid», уже переведён), (б) бэкстоп в `wg.routeReplace` (throw → ловится в `#ensureSiteRoutes`). Проверено локально скриптом на 14 кейсах.
     - **Nullable-гипотеза отклонена**: `serverAllowedIps` использует FormArrayField (не NullArrayField) → при пустом шлёт `[]`, не null → `.nullable()` в zod не нужен (в отличие от `allowedIps`/`dns` у NullArrayField).
     - **Docs**: `docs/content/guides/site-to-site.md` — mermaid-диаграмма, оба поля, **warning про запрет `0.0.0.0/0` на роутере** (wg-quick уведёт default в туннель → весь интернет LAN через VPS без наружного NAT → LAN потеряет связь), split-tunnel для обычных клиентов, возвратный путь (шлюз LAN = роутер или static route/MASQUERADE), чек-лист. Nav в mkdocs.yml нет (авто-дерево) — достаточно файла. Ссылка на `routed.md` (обратный сценарий: подсети клиентов на LAN сервера).
@@ -338,7 +345,7 @@
     - **main.css**: `@import 'tailwindcss'` + `@plugin '@tailwindcss/forms'` + `@custom-variant dark (&:where(.dark, .dark *))` (эквивалент v3 `darkMode: 'selector'` — color-mode вешает `.dark` на html) + `@theme` с брейкпоинтами `--breakpoint-xxs: 450px`, `--breakpoint-xs: 576px` (v4-дефолты sm..2xl совпадают со значениями v3-конфига — остальные не нужны). В компонентах `@apply`/`@tailwind` нет — миграция поверхностная.
     - **ЛОВУШКА Nuxt 4**: `~` = appDir (`src/app/`), а НЕ srcDir! CSS, положенный в `src/assets/css/`, не резолвится → `NUXT_B5026 WARN css entry could not be found` (build продолжался, но Tailwind бы не подключился). Файл перенесён в **`src/app/assets/css/main.css`**. **Правило**: любые `~/...`-ресурсы в Nuxt 4 — под `src/app/`.
 76. **pnpm 10.19 → 12.23.0** (начато прошлой сессией, завершено этой): `packageManager: "pnpm@12.23.0"` в КОРНЕВОМ и src package.json. **pnpm 12 не читает поле `pnpm` в package.json** — настройки перенесены в **`src/pnpm-workspace.yaml`** (новый файл, коммитить!): `overrides:` (rollup 4.50.0, tar/h3/defu/flatted/ws/koa pins, source-map-js ^1.2.2 — см. пп. 36/54), `minimumReleaseAge: 0` (pnpm 11+ по умолчанию 24ч supply-chain политика — ломала бы CI на свежих релизах), `allowBuilds: {argon2: false, esbuild: false, vue-demi: false, unrs-resolver: false}` (замена удалённых onlyBuilt/ignoredBuilt; false = скрипты не выполняются, как молча игнорировала pnpm 10 — п. 73; unrs-resolver добавлен — pnpm 12 при первом же install дописал `minimumReleaseAgeExclude: vue-router@5.5.3`, удалён как шум при `minimumReleaseAge: 0`). Поле `pnpm { overrides, patchedDependencies }` из src/package.json удалено (патч devtools убран в п. 74). Dockerfile/Dockerfile.dev уже копируют `pnpm-workspace.yaml` (в COPY до `pnpm install`); CI `pnpm/action-setup@v4.4.0` версию берёт из packageManager — хардкода pnpm в workflow'ах нет, ничего не менялось.
-    - **Инцидент (2 дня потерянного времени прошлой сессии)**: `pnpm add` «висел»/падал молча (exit 1 без текста, «Already up to date» при отсутствии пакетов). Цепочка причин: (а) pnpm 10.16+ включает по умолчанию **`manage-package-manager-versions`** — при несовпадении версии с `packageManager` перезаписывает поле в манифестах и ставит нужную версию в `%LOCALAPPDATA%\pnpm\.tools` (так package.json'ы и были переписаны на 12.23.0); (б) установка pnpm 12 в `.tools` была убита посередине → нативный `pnpm.exe` не разложен (pnpm 12 = JS-обёртка + SEA-бинарь из optional-dep `@pnpm/exe.win32-x64`, кладётся preinstall-скриптом `install.js`) → пnpm 10.19 при старте делегирует в `.tools\pnpm\12.23.0\bin\pnpm.CMD`, а тот дёргает безрасширечный shell-скрипт → «is not recognized», RC=1, текст ошибки в MSYS-слое терялся; (в) corepack тоже падал на MODULE_NOT_FOUND (кэш `node\corepack\v1\pnpm\12.23.0` не докачан). **Восстановление**: `cd %LOCALAPPDATA%\pnpm\.tools\pnpm\<ver>\node_modules\pnpm && node install.js` (раскладывает pnpm.exe из @pnpm/exe.win32-x64 поверх плейсхолдеров) — после чего pnpm 12.23.0 работает. **Правила**: не убивать pnpm-установки посередине (taskkill до «застрявшего» процесса сначала диагностировать `Get-CimInstance Win32_Process`); «pnpm ничего не делает / exit 1 без текста» → проверять `packageManager` vs фактическую версию и `%LOCALAPPDATA%\pnpm\.tools`; запускать pnpm надёжнее через `node "$LOCALAPPDATA/pnpm/.tools/pnpm/<ver>/node_modules/pnpm/bin/pnpm.mjs"` (обход corepack/shim-цепочек); PowerShell remote-скрипты с `$_` через обвязку ломаются (подстановка пути) — записывать .ps1 в файл и исполнять `-File`.
+    - **Инцидент (2 дня потерянного времени прошлой сессии)**: `pnpm add` «висел»/падал молча (exit 1 без текста, «Already up to date» при отсутствии пакетов). Цепочка причин: (а) pnpm 10.16+ включает по умолчанию **`manage-package-manager-versions`** — при несовпадении версии с `packageManager` перезаписывает поле в манифестах и ставит нужную версию в `%LOCALAPPDATA%\pnpm\.tools` (так package.json'ы и были переписаны на 12.23.0); (б) установка pnpm 12 в `.tools` была убита посередине → нативный `pnpm.exe` не разложен (pnpm 12 = JS-обёртка + SEA-бинарь из optional-dep `@pnpm/exe.win32-x64`, кладётся preinstall-скриптом `install.js`) → пnpm 10.19 при старте делегирует в `.tools\pnpm\12.23.0\bin\pnpm.CMD`, а тот дёргает безрасширечный shell-скрипт → «is not recognized», RC=1, текст ошибки в MSYS-слое терялся; (в) corepack тоже падал на MODULE*NOT_FOUND (кэш `node\corepack\v1\pnpm\12.23.0` не докачан). **Восстановление**: `cd %LOCALAPPDATA%\pnpm\.tools\pnpm\<ver>\node_modules\pnpm && node install.js` (раскладывает pnpm.exe из @pnpm/exe.win32-x64 поверх плейсхолдеров) — после чего pnpm 12.23.0 работает. **Правила**: не убивать pnpm-установки посередине (taskkill до «застрявшего» процесса сначала диагностировать `Get-CimInstance Win32_Process`); «pnpm ничего не делает / exit 1 без текста» → проверять `packageManager` vs фактическую версию и `%LOCALAPPDATA%\pnpm\.tools`; запускать pnpm надёжнее через `node "$LOCALAPPDATA/pnpm/.tools/pnpm/<ver>/node_modules/pnpm/bin/pnpm.mjs"` (обход corepack/shim-цепочек); PowerShell remote-скрипты с `$*`через обвязку ломаются (подстановка пути) — записывать .ps1 в файл и исполнять`-File`.
 77. **Проверки (все зелёные, Node 24 portable + pnpm 12.23.0)**: typecheck ✅ exit 0 (после переноса main.css в app/assets), lint ✅ 0, format:check ✅, test 23/23 ✅, `nuxt build` ✅ 1m26s (client 2.01 MB / server 1.42 MB / nitro 6.53 MB) + `cli:build` ✅ (cli.mjs 81.4 КБ). Не коммитить без просьбы пользователя.
 
 ### 2026-11-28: apexcharts 8 + откат TS7 + фикс flaky-теста awg-params (хвост обновлений)
@@ -371,7 +378,7 @@
 93. **Trivy job падал до сканирования**: `aquasecurity/trivy-action` ставит trivy из GitHub releases и его дефолт `v0.70.0` больше не резолвится (`crit unable to find 'v0.70.0'`). Фикс: явный `version: v0.76.2` в `with` (проверен по `releases/latest`). **Признак**: `unable to find 'vX.Y.Z'` = устаревший дефолт action, а не проблема образа.
 94. **SBOM job: syft не ставится** (`anchore/sbom-action@v0`: `received HTTP status=504 ... /anchore/syft/releases/v1.42.3`, `unable to find tag=''`). Заменён на trivy (`format: cyclonedx`, `output: sbom.cdx.json`, exit-code по умолчанию 0) — тот же tool, один минус внешний зависимости. **Правило**: job'ы, качающие тулзу с api.github.com/releases, деградационно хрупкие — при 504/404 сначала подозревать резолвер версии action'а.
 95. **dockle job падал на сборке, а не на докле**: опечатка `cache-from: type:local,...` (двоеточие вместо `=`) → buildx `invalid value type:local`. Исправлено на `type=local,src=/tmp/.buildx-cache` (как в trivy/sbom job).
-96. **Docs job во всех deploy-*.yml падал** (`setup-python: version '3.11.9' ... not found for Ubuntu 26.04` — раннер-образ ubuntu-26.04 больше не несёт 3.11.9, а tool-cache скачивание недоступно). `python-version: 3.11.9` → `"3.12"` в deploy.yml, deploy-development.yml, deploy-edge.yml. **Правило**: не пинить точечные патчи python в CI (только major.minor).
+96. **Docs job во всех deploy-\*.yml падал** (`setup-python: version '3.11.9' ... not found for Ubuntu 26.04` — раннер-образ ubuntu-26.04 больше не несёт 3.11.9, а tool-cache скачивание недоступно). `python-version: 3.11.9` → `"3.12"` в deploy.yml, deploy-development.yml, deploy-edge.yml. **Правило**: не пинить точечные патчи python в CI (только major.minor).
 97. **Edge/Codeberg «Username and password required»** — ожидаемый warn (`continue-on-error: true`, п. 15), job `Merge & Deploy Docker` от него НЕ падает. Реальное падение Edge было только в Build & Deploy Docs (п. 96).
 98. **Тесты в CI подтверждены зелёными на runner**: vitest 23/23, typecheck ✅, format ✅, Scorecards workflow зелёный с первого прогона.
 
@@ -401,7 +408,7 @@
 
 117. **SSE-ответ не флушил заголовки, пока интерфейс мёртв** (раунд aeb0d23: смоук дошёл до шага `/api/sse`, и там `wg show wg0 dump` на runner'е падает → ни один чанк не энкейден → curl за 3с не видел даже `HTTP/1.1` — «not an event stream»). Реальный пользовательский симптом того же: пока wg-интерфейс стартует/лежит, EventSource в браузере висит в connecting без ответа. Фикс в `src/server/api/sse.get.ts`: оборачиваем исходный stream в ReadableStream с `start(): enqueue(': connected\n\n')` (SSE-комментарий, EventSource его игнорирует — протокол данных не меняется) и pump через ОДИН reader в `pull` (не создавать reader в pull — каждый getReader() перехватывает чанки по очереди), `cancel` → reader.cancel → исходный cancel() чистит интервалы. Смоук-гейт не ослаблен — проверять стал честный ответ сервера. Локально: eslint probe + prettier + vitest 23/23 ✅.
 
-118. **Зелёный CI достигнут (main 6/6 + PR 17/17) и триаж ZAP** (раунд eb2f35a/46059380297): baseline FAIL=0, WARN=10, PASS=58. Закрыто аддитивно (п.1): (а) `src/nuxt.config.ts` — nitro.routeRules '/**' headers: CSP (все same-origin; style-src 'unsafe-inline' — inline-style атрибуты/ApexCharts, скрипты строго self), X-Content-Type-Options/X-Frame-Options/Referrer-Policy/Permissions-Policy; nitro.hooks['render:response'] срезает зашитый в renderer «x-powered-by: Nuxt» (routeRules его не перебивают — рендерер пишет позже); (б) `session.ts` cookie sameSite:'lax' ×2 (атрибут был не выставлен — ZAP 10054; lax = дефолт браузеров, поведение не меняется); (в) smoke 1b — assert CSP+nosniff на /api/information; (г) ZAP-шаг: `chmod 777 zap-out` (образ пишет от uid1000 против runner 1001 — AccessDenied на /zap/wrk) и убран continue-on-error — гейт блокирует на High/Critical (-I: warnings не валят), в baseline их нет. Принятый шум ZAP: Non-Storable Content (no-store API), SRI/CSP для внешних ресурсов (их нет), COEP (не внедрено осознанно — нет кросс-origin встраиваний), Permissions/COOP предупреждения. Локально: eslint probe + prettier + vitest 23/23 + ruamel YAML ✅.
+118. **Зелёный CI достигнут (main 6/6 + PR 17/17) и триаж ZAP** (раунд eb2f35a/46059380297): baseline FAIL=0, WARN=10, PASS=58. Закрыто аддитивно (п.1): (а) `src/nuxt.config.ts` — nitro.routeRules '/\*\*' headers: CSP (все same-origin; style-src 'unsafe-inline' — inline-style атрибуты/ApexCharts, скрипты строго self), X-Content-Type-Options/X-Frame-Options/Referrer-Policy/Permissions-Policy; nitro.hooks['render:response'] срезает зашитый в renderer «x-powered-by: Nuxt» (routeRules его не перебивают — рендерер пишет позже); (б) `session.ts` cookie sameSite:'lax' ×2 (атрибут был не выставлен — ZAP 10054; lax = дефолт браузеров, поведение не меняется); (в) smoke 1b — assert CSP+nosniff на /api/information; (г) ZAP-шаг: `chmod 777 zap-out` (образ пишет от uid1000 против runner 1001 — AccessDenied на /zap/wrk) и убран continue-on-error — гейт блокирует на High/Critical (-I: warnings не валят), в baseline их нет. Принятый шум ZAP: Non-Storable Content (no-store API), SRI/CSP для внешних ресурсов (их нет), COEP (не внедрено осознанно — нет кросс-origin встраиваний), Permissions/COOP предупреждения. Локально: eslint probe + prettier + vitest 23/23 + ruamel YAML ✅.
 
 119. **`render:response` — ранний runtime-hook nitro-рендера, НЕ nitro.hooks конфиг** (typecheck TS2353 на nuxt.config hooks). Правильный путь: nitro-плагин `src/server/plugins/strip-powered-by.ts` (defineNitroPlugin через auto-import, как manager.ts — LSP ругается локально из-за отсутствия .nuxt-типов, CI это не касается). Раунд CSP (2ae1e74): smoke+ZAP(без continue-on-error, гейт High+)+CSP-ассерты прошли зелёным, упал только typecheck. Добавлен smoke-assert: SSR-страница /login не несёт x-powered-by.
 
@@ -420,6 +427,8 @@
 ### 2026-11-28: фича — аудит-лог действий (реализация TODO session.post.ts:59)
 
 126. **Audit log (end-to-end, аддитивно — п.1)**: закрывает «статистика谁 что сделал»: кто/когда/что/откуда, переживает удаление юзера.
+
+
     - **БД**: `audit_log_table` (schema в `src/server/database/repositories/audit/schema.ts`, миграция `0003_big_purple_man.sql` через `pnpm db:generate`): id, ts (CURRENT_TIMESTAMP UTC), user_id (NULL для anonymous/failed), username (СНАПШОТ — денормализация осознанна, FK нет, история живёт после удаления юзера), action, target (''), details (JSON), ip; индексы ts+action. Append-only; retention 90 дней — `AuditService.prune()` вызывается из cron-цикла `WireGuard.cronJob()` раз в сутки (модульный `lastAuditPruneAt`, ошибка — debug-лог, не валит cron).
     - **Общий enum** `src/shared/utils/audit.ts`: AUDIT_ACTIONS (23) + AuditLogEntryType — сервер пишет, UI фильтрует/подписывает.
     - **Хелпер** `src/server/utils/audit.ts`: `logAudit(event, user|null, action, target, details)` — fire-and-forget (`void promise.catch(warn)`): сбой аудита НИКОГДА не ломает основную операцию; IP через `getRequestIP(xForwardedFor)` (как rateLimit). Вызовы ПОСЛЕ успешных мутаций, кроме login_failed (3 ветки: creds/totp/disabled).
@@ -432,6 +441,8 @@
 ### 2026-11-28: фича — мониторинг блокировки IP сервера (реестр РКН + риск-скор /24)
 
 127. **Registry block monitor** (запрос пользователя: «есть сайт, отслеживает заблокированные IP → понять, что IP сервера скоро тоже заблокируют»; выбран вариант «Реестр + риск-скор /24»):
+
+
     - **Источники** (зеркало реестра Роскомсвободы, без ключей): full-dump `https://data.rublacklist.net/api/v3/ips/csv.zip` (IP+CIDR → покрытие + насыщенность /24) и фолбэк `https://ip-ranges.rublacklist.net/` (CIDR-список, без насыщенности — тогда `blockedInSlash24=null`). **ВАЖНО: весь домен rublacklist.net весь день отвечал 500 (openresty) с этого хоста** — сервис лежит/мягко блочит ДЦ-IP; код это честно хранит в `status.error`, UI показывает. Проверить с VPS и при живом сервисе после деплоя.
     - **Честная оговорка (сказана юзеру)**: реестр = факт официальной блокировки + ранний индикатор «выкашивания» подсети; TSPU блокирует VPN-эндпоинты и вне реестра — 100% предикции нет (активная прова из РФ — следующий кандидат, отклонён пока).
     - **Чистая логика** `src/shared/utils/blockrisk.ts`: ipToNumber/cidrToRange (свой парсер v4, без зависимостей), скан-состояние /24 (`createScanState`/`scanLine` — строки IP/CIDR/IPv6/мусор), `levelOf`: inRegistry||prefix<=24 покрытие → blocked; ≥64 адресов в /24 → high; ≥16 → watch; else ok. `levelColor` для UI-бейджа.
@@ -447,6 +458,8 @@
 ### 2026-11-28: фича — персистентная статистика трафика клиентов
 
 128. **Traffic history (запрос «Добавь трафик»; до этого суточные итоги жили только в памяти браузера)**:
+
+
     - **Модель**: `traffic_daily_table` (PK client_id+date UTC 'YYYY-MM-DD', tx/rx накопленные дельты; FK cascade на клиентов — история удаляется с клиентом) + `traffic_counter_table` (PK client_id — LAST-SEEN кумулятивные kernel-счётчики, отдельна от daily потому что дельта валидна только против НЕПОСРЕДСТВЕННО предыдущего сэмпла и должен переживать рестарт контейнера). Миграция `0005_sudden_mister_sinister.sql` (db:generate), схемы `repositories/traffic/{schema,types,service}.ts`, сервис зарегистрирован в `sqlite.ts` (поле `traffic`) + реестр `database/schema.ts`.
     - **Семантика `accumulate(samples,date)`**: первый сэмпл только базовая линия (без дельты); `cur >= prev → delta = cur-prev`; `cur < prev → счётчик сброшен (рестарт интерфейса/пересоздание пира) → delta = cur`; нулевые дельты не пишут daily-строки (таблица остаётся осмысленной). Дирекции tx/rx = колонки `wg show dump` — те же имена, что live-поля UI (transferTx=↓download, transferRx=↑upload).
     - **Сэмплинг**: в `WireGuard.cronJob()` (цикл 60 с) — один `wg.dump()` + Map publicKey→clientId + `accumulate` (try/catch, сбой ≠ падение крона). Prune 365 дней в суточном блоке рядом с audit-prune. Дамп уже был в cron бесплатным (раньше не брали — теперь берём).
@@ -458,6 +471,8 @@
 ### 2026-12-02: тесты → на реальных исходниках + coverage-гейт в CI
 
 129. **Покрытие вместо зеркальных копий** (запрос «на сколько покрыто»; ответ revealed → «делаем»):
+
+
     - **Проблема**: 6 из 9 тестов гоняли код через esbuild-бандлы в /tmp (v8-покрытие атрибутировалось бандлу, исходники — 0%) или содержали ручные «mirror copies» логики (awg-params/template/rateLimit/ip — дрейф-риск).
     - **Ключ к решению**: `vitest.config.ts` — `oxc: { tsconfig: false }` (typed-hole `<T>(v: unknown): T`, т.к. vite 8 принимает опцию в рантайме, но OxcOptions её не объявляет, а `vite` не прямой dep для импорта типа). Причина: `src/server/tsconfig.json` extends `.nuxt/tsconfig.server.json`, которого нет до `nuxt prepare` (на Westmere SIGILL; в CI тесты тоже идут без prepare) → vite:oxc падал «Tsconfig not found» на любом server/**-импорте. С опцией **тесты импортируют .ts-источники напрямую** — esbuild-бандлы удалены из blockrisk/traffic/audit-тестов, зеркала заменены импортами (`generateAwgObfuscationParams`, `template`, `rateLimit`, `isValidRouteTarget`, `AuditService`).
     - **Глобалы nitro не мешают**: в blockMonitor.ts Database/logAudit referenced только внутри `runBlockMonitorCheck` — скан-хелперы импортируются чисто; типы через `#db`/`#shared` алиасы (уже в конфиге) стираются.
@@ -470,6 +485,8 @@
 ### 2026-12-02: фича — исходящие уведомления (Telegram + generic webhook)
 
 130. **Notifications на события аудита** (single-chokepoint-дизайн):
+
+
     - **Точка врезки — только `logAudit`** (`server/utils/audit.ts`): после успешной записи аудита `.then(() => maybeNotify({...}))`, тот же `.catch` логирует и audit- и notify-сбои (fire-and-forget, п.1). Ни один endpoint не тронут.
     - **Чистый слой** `shared/utils/notify.ts`: NotifyConfigType (enabled, telegramBotToken/ChatId, webhookUrl, events[] с '*' wildcard), NOTIFY_EVENT_KEYS (подмножество AUDIT_ACTIONS — рутинный CRUD не спамим), shouldNotify (гейт enabled+канал+событие), formatNotifyText (лимит 3900 под Telegram 4096), isSafeWebhookUrl (только http/https, reject file:/data:/garbage), buildWebhookPayload. Тестируется напрямую (test/notify.test.mjs, 7 тестов + дрейф-гард миграции 0006).
     - **Доставка** `server/utils/notifier.ts`: fetch 10с timeout на Telegram sendMessage и webhook POST; **throttle per-action 5 мин** (brute-force стена не зальёт Telegram); конфиг из БД с кэшем 30с + `invalidateNotifyConfigCache()` при сохранении формы; `sendTestNotification` игнорит enabled и throttle (проверка кредитов до включения); ошибки — console.warn без токена в логе; ошибки доставки НЕ бросаются наружу.
@@ -482,6 +499,8 @@
 ### 2026-12-02: CI после нотификатора — typecheck + critical audit + Trivy (раунд фикса)
 
 131. **Три падения на `dfa36a9` и их починка (`de75fb5`)**:
+
+
     - **TS2554** `general.vue(212)`: `useSubmit(url, options, opts)` — третий аргумент ОБЯЗАТЕЛЕН (`SubmitOpts.revert` не опционален). Паттерн: каждая useSubmit-форма обязана иметь свою revert-функцию (function declaration — хостинг спасает порядок объявления).
     - **pnpm audit critical**: cross-spawn 7.0.6 (инъекция batch-команд на Windows, devtools-цепочка @vitejs/devtools→@modelcontextprotocol/client). Override `cross-spawn@7.0.6: '>=7.1.0 <8'` — ЖЁСТКО <8: без капа pnpm выдал 8.0.0 (мажор!).
     - **Три Trivy-HIGH**: openssl alpine (база `node:24-alpine`, фиксы есть в репо Alpine) → `RUN apk upgrade --no-cache` перед apk add в финальной стадии Dockerfile (постоянная гигиена, не .trivyignore); node-tar 7.5.22 и ws 8.21.3 в node_modules образа → pnpm overrides.
@@ -493,6 +512,8 @@
 ### 2026-12-03: КРИТ регресс UI — CSP script-src 'self' убивал гидрацию (прод на :edge)
 
 132. **Симптомы пользователя**: после апгрейда на свежий `:edge` «смена языка/темы без реакции, админа нет» при 200 на всё. Корень: заголовок `Content-Security-Policy: ... script-src 'self'` (добавлен в ноябрьской партии ZAP-триажи, `nuxt.config.ts routeRules '/**'`). Nuxt SSR инжектит ИНЛАЙН-скрипты — payload `window.__NUXT__={};window.__NUXT__.config=...` и importmap; CSP без `'unsafe-inline'`/nonce блокирует их (`securitypolicyviolation: inline :: script-src-elem`), входной чанк падает на top-level `useRuntimeConfig()`-цепочке `Tm=()=>wm().app` → «Uncaught TypeError: Cannot read properties of undefined (reading 'app')» → приложение не гидратируется: SSR-картинка есть, вся интерактивность мертва. **Комментарий в конфиге был ложным** («Nuxt emits external module scripts only» — неверно для SSR-пayload).
+
+
     - **Диагностика (рабочий паттерн для «UI мертв, но 200»)**: локальный chromium не стартовал (libnspr4/libnss3/libpango — ставить `apt-get install libnspr4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0`); дальше `Page.addScriptToEvaluateOnNewDocument` хуками `window.onerror/unhandledrejection/console.error`; **`Object.defineProperty(window,'__NUXT__',{set/get})` перехват присваивания payload** (sets:[] = инлайн-скрипт не выполнился вообще!); `document.addEventListener('securitypolicyviolation')` поймал блок; curl -D — заголовок CSP в ответе.
     - **Фикс**: `script-src 'self' 'unsafe-inline'` (payload — devalue-JSON, не attacker HTML; nonce через nitro.csp — будущий step-tightening). Остальные директивы без изменений.
     - **Превентивный гейт**: deploy-pr smoke шаг 1c — HTML `/login` обязан содержать `window.__NUXT__`, а CSP `script-src` обязан допускать инлайн (`'unsafe-inline'|'unsafe-hashes'|nonce-|strict-dynamic`), иначе smoke падает. Статус-код-грем такой класс NEVER не ловит.
@@ -501,12 +522,16 @@
 ### 2026-12-03 (вечер): постмортем CSP-инцидента — закрыт
 
 133. **Итог**: фикс `5a63ddb` (script-src 'unsafe-inline') задеплоен пользователем на VPS, UI жив (проверено реальным браузером: форма логина гидратирована, тосты работают). Финал CI `ee872e4`: 7/7 зелёный.
+
+
     - «Не даёт войти при верном пароле» после починки = **rate limit п.16 сработал** (5 фейлов/IP/15 мин → 429 + Retry-After ~570s; проверено живым прощупыванием VPS: 429 с 6-й попытки). Лечится `docker restart awg-easy` (бакет in-memory) или ожиданием 15 мин. НЕ баг аутентификации. Для диагностики всегда смотреть код ответа POST /api/session: 401 = пароль, 429 = лимит.
     - **Trivy 0.76.2 `.trivyignore` НЕ применяет regex-строки** (эмпиртически: `^CVE-...[3-5][0-9]$` не подавил ни одного из 19, при том что file подгружался — «Some vulnerabilities have been ignored» от старых строк). Правила — только явные CVE ID. Кластер npm-internal tar@7.5.22: 19 явных ID (140230…140252); NVD может выдать ещё — дописывать строками (п.44 паттерн).
 
 ### 2026-12-03: «Вход не работает» после CSP-инцидента — кэш useFetch в authStore (регресс Nuxt-обновления)
 
 134. **Симптомы**: POST /api/session = 200 {status:'success'}, New Session в логах, кука сохраняется — но страница остаётся на /login, «админа нет». Воспроизведено реальным браузером (browser_exec + hooks на fetch/history): навигации после логина НЕТ вообще (ни pushState, ни ошибки).
+
+
     - **Корень**: `useAuthStore().getSession()` вызывал `useFetch('/api/session')` с тем же ключом '/api/session', что уже дёрнулся на странице логина (до авторизации) и закэшировал null. Навигация после логина → middleware auth.global → getSession → useFetch отдал КЭШ (null) → middleware молча вернул navigateTo('/login') (уже на /login = no-op). Старый Nuxt на middleware-навигации рефетчил — обновление nuxt 3.21.x (ноябрь) изменило поведение дедупа кэша. Побочно: userData в сторе оставался stale null → админ-меню скрыто («администратора вообще нет»).
     - **Фикс** (`src/app/stores/auth.ts`): getSession = свежий `useRequestFetch()`(в SSR форвардит Cookie входящего запроса — обычный $fetch потерял бы сессию на F5) вместо кэшированного useFetch; результат синхронизируется в `userData.value` (хедер/меню читают его).
     - **Прочее из инцидента**: CSP-ослабление `script-src 'self' 'unsafe-inline'` (Nuxt SSR инжектит инлайн payload+importmap — strict 'self' убивает гидрацию; проверка smoke 1c в deploy-pr); rate limit 5/15мин на IP даёт 429 «как неверный пароль» (диагностика: код ответа POST /api/session: 401 пароль, 429 лимит, 200+без редиректа = эта ошибка стора); Trivy 0.76.2 `.trivyignore` игнорит РЕГЭКСПЫ (только точные CVE ID — эмпиртически).
@@ -515,6 +540,8 @@
 ### 2026-12-03: «SyntaxError: 10» в консоли на Admin→General — литеральный @ в i18n-сообщениях
 
 135. **Симптом**: на странице «Настройки — Общие» в консоли `SyntaxError: 10` (стек: nextToken/parse → компилятор intlify). Код 10 = CompileErrorCodes.INVALID_LINKED_FORMAT.
+
+
     - **Причина**: строки нотификатора `botTokenDesc`/`chatIdDesc` (en/ru/zh-CN) содержали литеральные `@BotFather`, `@канал`, `@channelname` — в форматах vue-i18n `@` начинает linked-message синтаксис (`@:key`), «висячий» `@` ломает компиляцию сообщения. Текст на экране при этом может отображаться (компиляция падает в фоновом рендере хелпера), поэтому заметен только в консоли.
     - **Фикс**: экранирование `{'@'}` (официальный literal-escape intlify): `From {'@'}BotFather` и т.п., 6 строк в трёх локалях.
     - **ЛОВУШКА ДИАГНОСТИКИ (важно)**: скан всех сообщений через `baseCompile(msg)` с дефолтными опциями молча ГЛОТАЕТ ошибки (onError по умолчанию не бросает) → ложное «0 ошибок». Правильный сканер: `baseCompile(m, { throwOnError: true, onError: (e) => { throw e; } })` + control-кейс с заведомо битой строкой. Сканер лежит в scratch i18n_scan.mjs (паттерн, не репо-файл).
@@ -523,6 +550,8 @@
 ### 2026-12-03: форма уведомлений «поехала» — raw-элементы внутри FormGroup требуют col-span-2
 
 136. **Симптом (отчёт пользователя)**: в «Настройки — Общие» форма уведомлений выглядит перевёрнутой (подписи справа от полей), поле Bot token «пропало».
+
+
     - **Механика**: `Form/Group.vue` = `grid grid-cols-2`; каждый ПРЯМОЙ ребёнок группы = одна ячейка (компоненты полей отдают по 2 узла: label-див + input → ровно 2 ячейки). Мой `<p>` описания и `<div>` чипов событий были детьми грида по 1 ячейке → сдвиг потока на полуряд: label следующей пары уезжал в правую колонку, её input — в левую колонку следующего ряда (эффект «подпись справа от поля», последнее поле без пары看起来 пропавшим).
     - **Фикс**: `col-span-2` на все raw-вставки (`<p>` desc, блок чипов событий, div кнопки Test, p результата теста) — конвенция проекта уже была в admin/interface.vue и me.vue.
     - **Правило**: любой НЕ-Form*Field элемент, добавляемый внутрь `FormGroup`, обязан иметь `col-span-2` (grid-cols-2). Иначе ломается раскладка ВСЕХ полей ниже по потоку. Тот же дефект исправлен в UserEditDialog (role-div + `<p>`) и UserCreateDialog (role-div) — скан всех `<FormGroup>` на raw-детей без col-span проведён, чисто (в backup/blockStatus группах детей-полей после raw-элементов нет — безопасно).
@@ -530,6 +559,8 @@
 ### 2026-12-04: бэкпорт upstream wg-easy (серия локальных коммитов)
 
 137. **Пер-клиентский firewall — порт upstream #2418 + #2940 + #2701** (коммит `feat(ui): hooks...` + `feat(firewall)` — один коммит всей фичи):
+
+
     - **Зачем**: AllowedIps — только клиентский routing; firewall фильтрует НА СЕРВЕРЕ (iptables chain `WG_CLIENTS`, FORWARD jump с `-i wg0`), клиент не может обойти. Включается чекбоксом Admin→Interface (POST `/api/admin/interface/firewall`, 422 при недоступных iptables/conntrack), rules пересобираются в конце каждого `saveConfig()` (внутри `#saveConfigLock`) и на старте (self-disable + warn, если iptables нет).
     - **Сайд-эффект флага**: по умолчанию `firewall_enabled=false` → поведение прежнее, но на КАЖДЫЙ saveConfig теперь уходят removeFiltering-команды (`|| true`, тихо). Не «оптимизировать» удалением — выключение фичи должно чистить цепочку.
     - **critical из #2940 (брать обязательно было)**: REPLY-пакеты site-to-site originate из routed-подсети, а не из tunnel IP пира → без `-o wg0 -s <site> -d <pool> -m conntrack --ctstate ESTABLISHED --ctdir REPLY -j ACCEPT` флагманский сценарий (LAN за клиентом-роутером) умирает на DROP при включённом firewall. Реализовано в `rebuildRules` (per-client loop), probe `checkRoutedReplySupport` вызывается в toggle-endpoint при наличии gateways.
@@ -542,6 +573,8 @@
     - **Не портировано сознательно**: `getEnabledSiteGateways` из repository (#2940) — не нужен, gateways считаем из clients в toggle-endpoint; upstream-специфичные `chainName(wgInterface.name)` (у них несколько интерфейсов — у нас wg0, fixed CHAIN_NAME ок).
 
 138. **AmneziaWG 3.x параметры — порт upstream #2804 (2cf1ab7)** (один коммит):
+
+
     - **Новые поля** (миграция `0008_awg_3_x_params`): interface — headerProtectionKey, contentPaddingAddition, rekeyAfterTime, rekeyTimeout, rejectAfterTime, keepaliveTimeout, maxHandshakeAttempts (все nullable **text** — «не задано» ≠ 0), randomTrailers, disableCookies (int boolean); client — те же 6 range + disableCookies (HPK/RandomTrailers только серверные, симметричны).
     - **`server/utils/awg.ts`**: buildAwgLines (boolean → **on/off**, `parse_bool` в amneziawg-tools не понимает true/false; null/''/0 → строка пропускается), interfaceAwgParameters/clientAwgParameters. **Сохранена наша семантика**: Jc..I5/J1-J3/Itime в клиентский конфиг всегда из интерфейса (у нас у клиента нет своих junk-колонок — в отличие от upstream, где Jc/I1 per-client); новые 3.x — `client.x ?? iface.x`, HPK/RandomTrailers из interface.
     - **Главная находка #2804 (безопасность)**: `KeySchema` — HPK валидируется как **32-байтный канонический base64** (Buffer round-trip + safeString/control pipe) — закрывает config-injection через HPK (upstream до 2cf1ab7 принимал произвольную строку с \n!). `AwgRangeSchema` = uint16 0-65535 (single или `low-high`, канонизируется), superRefine: **S1-S4 ≥ 12 при HPK** (первые 12 байт junk = nonce шифра).
@@ -552,11 +585,15 @@
     - Docs: секция «AmneziaWG 3.x parameters» в amnezia.md (переконфиг клиентов после смены HPK обязателен).
 
 139. **Per-client рандомизация junk-train (порт P0zitiff4ik 4eaff2f)** (один коммит):
+
+
     - Колонки clients_table `jc/jmin/jmax` (nullable int, миграция 0009) — overrides; `clientAwgParameters`: `client.jc ?? iface.jc` (J-параметры sender-side, асимметричны — в отличие от S1-S4/H1-H4/HPK, которые всегда зеркалят интерфейс). `randomizeClientJunkParameters()` в awg.ts (jc 1-128, jmin 0-1279, jmax jmin+1..1280, crypto randomInt); `ClientService.create()` проставляет их **только при isUsingAwg()** (иначе null = наследуют интерфейс — прежнее поведение, нулевой риск для vanilla wg).
     - Смысл: клиенты перестают коррелироваться по одинаковому junk-паттерну. UI не редактирует (скрытые advanced); round-trip через GET→POST формы (в ClientUpdateSchema добавлены nullable int со стандартными лимитами как в типе).
     - Тесты: границы рандома (100 draws), override/inherit; миграция 0009 в массив migrations.test + колонки. Docs: секция в amnezia.md. Vitest 107/107.
 
 140. **QR-контейнер для приложения Amnezia (порт формата ne0x)** + критический фикс собственного регресса:
+
+
     - **d78ef4f (перед коммитом)**: в ccbc343 я же внёс баг `\n${{ line }}` — в шаблон интерполируется литерал объекта, ВСЕ AWG-строки (серверный конфиг + клиентские) схлопывались в `[object Object]` → VPN с AWG был бы полностью сломан на проде. Исправлено на `${line}` в обоих генераторах.
     - **`server/utils/amneziaQr.ts`** (чистые функции, импортируются в тестах напрямую): `buildAmneziaContainer` (containers[{container:'amnezia-awg', awg:{isThirdPartyConfig:true, transport_proto:'udp', port:string, Jc..H4 string-extras, last_config: JSON.stringify(объект с client_ip/priv/psk/server_pub_key/hostName/port/config-текстом)}}], defaultContainer, description, hostName, dns1/dns2 — формат из закоммиченного ne0x «Experiment 1006»); `packAmneziaQr` = base64url(12-байтный BE-заголовок [magic 0x07c00100, deflated+4, raw len] + zlib deflate JSON).
     - **WireGuard.getClientAmneziaQRCodeSVG** + endpoint `GET /api/client/:id/qrcode-amnezia.svg` (тот же auth, что обычный QR). Каскад encode вынесен в `tryEncodeQrSvg`+`stripDecoys` (общие с обычным QR п.52); при переполнении — стрип I1-I5 из вложенного конфига. Extras Jc/Jmin/Jmax берут effective per-client значения (наш п.139), S/H — интерфейс.
@@ -566,6 +603,8 @@
     - Docs: секция «QR code for the Amnezia app» в amnezia.md (QR содержит приватные ключи = секрет).
 
 141. **Бейдж «Конфиг мог устареть» (идея stalker1211)** (один коммит):
+
+
     - `interfaces_table.params_changed_at` (nullable int, миграция 0010) — момент смены полей, invalidate-ующих скачанные конфиги: весь AWG junk/obfuscation + 3.x + ротация ключевой пары интерфейса. `AWG_STAMPED_FIELDS` + `awgStampedParamsDiffer(current, data)` в `server/utils/awg.ts` — СРАВНЕНИЕ ЗНАЧЕНИЙ (форма POST'ит всё целиком — наличия ключа мало); сервисные `update()/updateAwgParams()` стали async (read-current → stamp при diff), `updateKeyPair()` помечает всегда (prepared-stmt updateKeyPair удалён как мёртвый).
     - `#attachDump`: `configStale = paramsChangedAt != null && (latestHandshakeAt == null || latestHandshakeAt < paramsChangedAt)` → поле в ответе `/api/client` (тип LocalClient подхватывает через TypedInternalResponse). UI: `ClientCard/StaleConfig.vue` (янтарная подсказка с title=почему не подключается), i18n configStale/configStaleDesc ×3.
     - ** schemaForType снова требует новую колонку в InterfaceUpdateSchema** (`paramsChangedAt: z.number().nullable()`) + base-объект zod-теста дополнить (паттерн п.138). self-healing: после ре-download'а и handshake бейдж гаснет. Vitest 119/119.
@@ -573,12 +612,25 @@
 ### 2026-12-04: пуш серии бэклопортов, CI зелёный (7/7 на d0d23cf)
 
 142. **Запушено 5bae81c..d0d23cf (19 коммитов)**; после пуша CI поймал 3 проблемы, невидимые локальными гейтами (все исправлены до зелёного — паттерн «CI = typecheck/eslint-gate»):
+
+
     - eslint CI (боевой конфиг, не eslint.local.mjs!): `no-useless-escape` — `\-` в конце character class (firewall.ts sanitizeComment; набор символов не меняется); unused-import rmSync лечится настоящим afterAll-cleanup, а не удалением импорта.
     - typecheck: drizzle `onConflictDoUpdate.set` с sql.placeholder требует `as never as string` на КАЖДОМ поле (одно было без каста с коммита #2370); zod-параметр функции нельзя типизировать `Record<string,unknown>` — схемы-объекты без index signature → параметр `object` + каст внутри.
     - **Правило**: `pnpm knip` job НЕ блокирующий (continue-on-error, baseline ignoreIssues) — его «unused exports» ложные из-за nuxt-autoimport; не «чинить» молча.
     - Деплой на VPS: `cd /etc/docker/containers/awg-easy && docker compose pull && up -d` (тег edge = d0d23cf). Миграции 0007-0010 применяются автоматически на старте — проверить `docker logs` на наличие `H3Error`/миграционных ошибок. Существующие клиенты НЕ ломаются (junk per-client sender-side; новые поля интерфейса null = прежний конфиг байт-в-байт). Firewall выключен по умолчанию. Amnezia-QR — проверить реальным приложением (п.140).
 
 143. **Уведомления «клиент включён/выключен»** (просьба пользователя):
+
+
     - `NOTIFY_EVENT_KEYS` += `client.enabled`/`client.disabled` (shared/utils/notify.ts) — аудит-действия уже логировались в enable/disable endpoint'ах, maybeNotify подхватывает их через logAudit без правки endpoints. Чипы в Admin→General + i18n метки `admin.notify.events.client_enabled/client_disabled` ×3 локали.
     - **Троттл per-target для toggle'ов**: `maybeNotify` раньше глушил всё действие на 5 минут (защита от брутфорса логина) — пять включённых клиентов дали бы одно уведомление. Теперь throttleKey для client.enabled/disabled = `action|target` (разные клиенты = разные уведомления, повтор одного клиента всё ещё ≤1/5мин); для login-подобных событий ключ остался глобальным (иначе target=username контролируется атакующим → флуд).
     - Тест: drift-guard — строки аудит-действий в enable/disable endpoint'ах должны совпадать с ключами нотификатора (паттерн readFileSync из 0006-guard). Vitest 120/120.
+
+144. **CPS-профили обфускации** (порт Pashgen/awg3-webui cps_generator.py → `server/utils/cps.ts`) + `vpn://`-ссылка:
+
+
+    - Профили quic_initial/tls_client_hello/dtls/sip/dns_query/wireguard_noise генерируют СОГЛАСОВАННЫЙ набор (H1-H4 в непересекающихся бандах 100M/1.2G/2.4G/3.6G — уникальны и ≤ uint32, наш zod h-рефин на уникальность проходит; S с avoid-условиями s2≠s1+56, s3≠s1+56/s2+92; junk jc 3-5, jmax≥jmin+64).
+    - Теги шаблонов `<b 0x..> <t> <r N> <rc N>` проверены в парсере нашего рантайма: amneziawg-go device/obf.go obfBuilders (clone main). СТАРЫЕ клиенты AWG 1.x их не поймут — в доке предупреждение.
+    - Endpoint `/api/admin/interface/cps` НИЧЕГО не применяет — только возвращает params, UI заполняет форму (data Object.assign), сохранение = обычный Save (штанга params_changed_at срабатывает штатно). Список CPS_PROFILE_OPTIONS в interface.vue дублирует серверный CPS_PROFILES (server util недоступен клиенту) — синхронизировать руками.
+    - `GET /api/client/:id/amnezia-link` → `vpn://`+packAmneziaQr (тот же контейнер, что QR; без strip декоя — лимита QR нет). Кнопка в QR-диалоге (amnezia tab), clipboard.
+    - Тесты cps.test.mjs: префиксы протоколов по первому <b>-блоку, even-hex, границы schema (i<10000, jmax≤1280), mimicAll, rc≤64. Vitest 130/130.

@@ -95,3 +95,37 @@ AWG parameters: re-download its QR/.conf and reconnect. The hint clears
 itself as soon as the client handshakes with the new config. On a plain
 WireGuard server (no AWG) it only appears after an interface key rotation,
 which also legitimately breaks all existing clients.
+
+## CPS obfuscation profiles
+
+"Junk" parameters can be more than random noise: the **CPS profiles**
+generator (Admin → Interface → CPS obfuscation profiles) fills the AWG
+fields with a coherent set whose decoy packets (`I1`-`I5`) imitate real
+protocol traffic — QUIC Initial, TLS 1.3 ClientHello, DTLS handshake, SIP
+REGISTER, DNS queries or a raw Noise_IK initiation. Deep packet inspection
+then sees plausible UDP/443 payloads instead of shapeless bytes.
+
+The generator produces everything at once: magic headers (`H1`-`H4`) in
+non-overlapping bands, size prefixes (`S1`-`S4`), the junk train
+(`Jc`/`Jmin`/`Jmax`) and the decoy templates, built around a pool of popular
+hostnames (the decoy SNI has the length of a real domain; you can pin your
+own host). **Intensity** scales decoy sizes; _Mimic with all 5 decoys_
+repeats the protocol pattern in every slot instead of using unstructured
+fillers for `I2`-`I5`.
+
+Nothing is applied until you press **Save** — the button only fills the form
+so you can review the values first. Both ends must then use the same set:
+existing clients need to re-download their config (the outdated-config badge
+will point at them). The templates use the extended tag syntax
+(`<b 0x…>`, `<t>`, `<r N>`, `<rc N>`) supported by AmneziaWG 2.x/3.x
+clients — old AWG 1.x apps will fail to parse them, so update clients before
+switching on a profile.
+
+## Sharing via `vpn://` link
+
+The **Amnezia** tab in the client QR dialog has a _Copy Amnezia link_
+button. It produces a `vpn://…` deep link containing the same packed
+container as the Amnezia QR — handy where scanning a QR is inconvenient
+(messengers, welcome texts). The link embeds the client private key and
+PSK, so treat it exactly like the QR: a secret that is handed to the
+device owner only.

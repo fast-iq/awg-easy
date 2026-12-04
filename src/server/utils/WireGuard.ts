@@ -294,7 +294,7 @@ class WireGuard {
     return svg;
   }
 
-  async getClientAmneziaQRCodeSVG({ clientId }: { clientId: ID }) {
+  async #amneziaContainerParams(clientId: ID) {
     const wgInterface = await Database.interfaces.get();
     const userConfig = await Database.userConfigs.get();
     const client = await Database.clients.get(clientId);
@@ -306,7 +306,7 @@ class WireGuard {
     const config = await this.getClientConfiguration({ clientId });
     const dns = client.dns ?? userConfig.defaultDns;
 
-    const params = {
+    return {
       configText: config,
       iface: wgInterface,
       client,
@@ -314,6 +314,20 @@ class WireGuard {
       port: userConfig.port,
       dns,
     };
+  }
+
+  /**
+   * `vpn://` deep link for the Amnezia app (same packed container as the
+   * QR, shareable as text — no QR capacity limit, so decoys are kept).
+   */
+  async getClientAmneziaShareLink({ clientId }: { clientId: ID }) {
+    const params = await this.#amneziaContainerParams(clientId);
+    return `vpn://${buildAmneziaQrPayload(params)}`;
+  }
+
+  async getClientAmneziaQRCodeSVG({ clientId }: { clientId: ID }) {
+    const params = await this.#amneziaContainerParams(clientId);
+    const config = params.configText;
 
     // the container embeds the whole .conf twice (top level + last_config);
     // zlib usually brings it under QR capacity, decoy templates are the

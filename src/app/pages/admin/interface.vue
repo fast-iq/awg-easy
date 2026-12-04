@@ -153,6 +153,70 @@
           label="Interval time (Itime)"
           description="Interval time parameter in seconds (0-2147483647, Windows: must be 0)"
         />
+
+        <div class="col-span-full">
+          <div class="text-sm font-medium">
+            {{ $t('admin.interface.cpsTitle') }}
+          </div>
+          <div class="text-sm text-neutral-500">
+            {{ $t('admin.interface.cpsDescription') }}
+          </div>
+        </div>
+        <div class="col-span-2 flex flex-col gap-1 sm:col-span-1">
+          <label for="cps-profile" class="text-sm font-medium">
+            {{ $t('admin.interface.cpsProfile') }}
+          </label>
+          <select
+            id="cps-profile"
+            v-model="cps.profile"
+            class="h-8 rounded bg-gray-200 px-3 text-sm leading-none dark:bg-neutral-500 dark:text-neutral-200"
+          >
+            <option v-for="p in CPS_PROFILE_OPTIONS" :key="p" :value="p">
+              {{ p }}
+            </option>
+          </select>
+        </div>
+        <div class="col-span-2 flex flex-col gap-1 sm:col-span-1">
+          <label for="cps-intensity" class="text-sm font-medium">
+            {{ $t('admin.interface.cpsIntensity') }}
+          </label>
+          <select
+            id="cps-intensity"
+            v-model="cps.intensity"
+            class="h-8 rounded bg-gray-200 px-3 text-sm leading-none dark:bg-neutral-500 dark:text-neutral-200"
+          >
+            <option value="low">
+              {{ $t('admin.interface.cpsIntensityLow') }}
+            </option>
+            <option value="medium">
+              {{ $t('admin.interface.cpsIntensityMedium') }}
+            </option>
+            <option value="high">
+              {{ $t('admin.interface.cpsIntensityHigh') }}
+            </option>
+          </select>
+        </div>
+        <FormNullTextField
+          id="cps-host"
+          v-model="cps.host"
+          :label="$t('admin.interface.cpsHost')"
+          :description="$t('admin.interface.cpsHostDescription')"
+        />
+        <FormNullSwitchField
+          id="cps-mimic-all"
+          v-model="cps.mimicAll"
+          :label="$t('admin.interface.cpsMimicAll')"
+          :description="$t('admin.interface.cpsMimicAllDescription')"
+        />
+        <div class="col-span-full flex items-center gap-3">
+          <BaseSecondaryButton @click="generateCps">
+            {{ $t('admin.interface.cpsGenerate') }}
+          </BaseSecondaryButton>
+          <span class="text-sm text-neutral-500">
+            {{ $t('admin.interface.cpsFillNote') }}
+          </span>
+        </div>
+
         <FormNullTextField
           id="headerProtectionKey"
           v-model="data.headerProtectionKey"
@@ -344,5 +408,45 @@ const _toggleFirewall = useSubmit(
 async function toggleFirewall() {
   if (!data.value) return;
   await _toggleFirewall({ enabled: data.value.firewallEnabled });
+}
+
+// Keep in sync with CPS_PROFILES in server/utils/cps.ts (server util is not
+// importable from client code).
+const CPS_PROFILE_OPTIONS = [
+  'quic_initial',
+  'tls_client_hello',
+  'dtls',
+  'sip',
+  'dns_query',
+  'wireguard_noise',
+];
+
+const cps = reactive({
+  profile: 'quic_initial',
+  intensity: 'medium',
+  host: '',
+  mimicAll: false,
+});
+
+const _generateCps = useSubmit(
+  `/api/admin/interface/cps`,
+  {
+    method: 'post',
+  },
+  {
+    // nothing is persisted here — the generated set only fills the form,
+    // the admin reviews it and presses the normal Save button
+    revert: (ok: boolean, res: any) => {
+      if (ok && res?.params && data.value) {
+        Object.assign(data.value, res.params);
+      }
+    },
+    successMsg: t('admin.interface.cpsGenerated'),
+  }
+);
+
+async function generateCps() {
+  if (!data.value) return;
+  await _generateCps({ ...cps });
 }
 </script>
