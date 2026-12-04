@@ -1,7 +1,7 @@
 // template() imported straight from the source module (its InterfaceType
 // import is type-only and erased; no nitro context at runtime).
 import { expect, test } from 'vitest';
-import { template } from '../server/utils/template';
+import { removeNewlines, template } from '../server/utils/template';
 
 test('substitutes placeholders', () => {
   expect(
@@ -24,4 +24,8 @@ test('multiline hook text', () => {
   expect(template('line1 {{a}}\nline2 {{a}}', { a: 'z' })).toBe(
     'line1 z\nline2 z'
   );
+});
+
+test('removeNewlines flattens multi-line hooks (upstream #2522)', () => {
+  expect(removeNewlines('a\nb\r\nc\rd')).toBe('a b c d');
 });

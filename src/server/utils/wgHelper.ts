@@ -173,11 +173,12 @@ PostDown = ${iptablesTemplate(hooks.postDown, wgInterface)}${amneziaParams}`;
       `${client.ipv4Address}/32` +
       (enableIpv6 ? `, ${client.ipv6Address}/128` : '');
 
+    // hooks are editable in a textarea now — keep the [Peer] block one-line-per-key
     const hookLines = [
-      client.preUp ? `PreUp = ${client.preUp}` : null,
-      client.postUp ? `PostUp = ${client.postUp}` : null,
-      client.preDown ? `PreDown = ${client.preDown}` : null,
-      client.postDown ? `PostDown = ${client.postDown}` : null,
+      client.preUp ? `PreUp = ${removeNewlines(client.preUp)}` : null,
+      client.postUp ? `PostUp = ${removeNewlines(client.postUp)}` : null,
+      client.preDown ? `PreDown = ${removeNewlines(client.preDown)}` : null,
+      client.postDown ? `PostDown = ${removeNewlines(client.postDown)}` : null,
     ];
 
     const dnsServers = client.dns ?? userConfig.defaultDns;
