@@ -1,5 +1,6 @@
 import type { InferSelectModel } from 'drizzle-orm';
 import z from 'zod';
+import { isIP } from 'node:net';
 
 import type { client } from './schema';
 
@@ -20,7 +21,8 @@ export type UpdateClientType = Omit<
 const name = z
   .string({ message: t('zod.client.name') })
   .min(1, t('zod.client.name'))
-  .pipe(safeStringRefine);
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine);
 
 const expiresAt = z
   .string({ message: t('zod.client.expiresAt') })
@@ -34,14 +36,18 @@ const expiresAt = z
 const address4 = z
   .string({ message: t('zod.client.address4') })
   .min(1, { message: t('zod.client.address4') })
-  .pipe(safeStringRefine);
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine)
+  .refine((v) => isIP(v) === 4, { message: t('zod.client.address4') });
 
 const address6 = z
   .string({ message: t('zod.client.address6') })
   .min(1, { message: t('zod.client.address6') })
-  .pipe(safeStringRefine);
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine)
+  .refine((v) => isIP(v) === 6, { message: t('zod.client.address6') });
 
-const filter = z.string().optional();
+const filter = z.string().pipe(safeStringRefine).optional();
 
 const serverAllowedIps = z
   .array(AddressSchema, {

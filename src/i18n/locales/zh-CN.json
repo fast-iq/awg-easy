@@ -294,7 +294,9 @@
       "validBoolean": "{0}必须是是/否选项",
       "validArray": "{0}必须是有效数组",
       "stringMin": "{0}至少需要{1}个字符",
-      "numberMin": "{0}不能小于{1}"
+      "stringMax": "{0} 最多 {1} 个字符",
+      "numberMin": "{0}不能小于{1}",
+      "numberMax": "{0} 最多 {1}"
     },
     "client": {
       "id": "客户端ID",

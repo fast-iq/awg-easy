@@ -21,6 +21,22 @@ export const safeStringRefine = z
     { message: t('zod.stringMalformed') }
   );
 
+function hasControlChars(str: string) {
+  // eslint-disable-next-line no-control-regex
+  return /[\x00-\x1F\x7F]/.test(str);
+}
+
+/**
+ * Rejects control characters (NUL, newline, ESC, DEL, …). Values validated
+ * with this end up interpolated into generated files and shell commands
+ * (`wg-quick`, `ip route`, `awg syncconf`) — a control character there is a
+ * config/shell injection primitive (upstream #2669). NOT for hooks, where
+ * newlines are legitimate.
+ */
+export const controlStringRefine = z
+  .string()
+  .refine((v) => !hasControlChars(v), { message: t('zod.stringMalformed') });
+
 /**
  * Default routes must never be delegated to a single peer.
  */
@@ -72,7 +88,8 @@ export const PersistentKeepaliveSchema = z
 export const AddressSchema = z
   .string({ message: t('zod.address') })
   .min(1, { message: t('zod.address') })
-  .pipe(safeStringRefine);
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine);
 
 export const DnsSchema = z.array(AddressSchema, { message: t('zod.dns') });
 
@@ -134,6 +151,22 @@ export function validateZod<T>(
                           newMessage = t('zod.generic.numberMin', [
                             t(v.message),
                             v.minimum,
+                          ]);
+                          break;
+                      }
+                      break;
+                    case 'too_big':
+                      switch (v.origin) {
+                        case 'string':
+                          newMessage = t('zod.generic.stringMax', [
+                            t(v.message),
+                            v.maximum,
+                          ]);
+                          break;
+                        case 'number':
+                          newMessage = t('zod.generic.numberMax', [
+                            t(v.message),
+                            v.maximum,
                           ]);
                           break;
                       }
