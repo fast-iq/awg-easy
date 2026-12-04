@@ -99,7 +99,7 @@ export function generateRuleArgs(
 export function sanitizeComment(id: number, name: string): string {
   const raw = `awg-easy:${id}:${name}`;
   return raw
-    .replace(/[^a-zA-Z0-9 _.\-]/g, '')
+    .replace(/[^a-zA-Z0-9 _.-]/g, '')
     .slice(0, 64)
     .trim();
 }

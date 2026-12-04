@@ -2,11 +2,14 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, describe, expect, test } from 'vitest';
 
 import { readSecret } from '#server/utils/secret';
 
 const dir = mkdtempSync(join(tmpdir(), 'awg-secrets-'));
+afterAll(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
 afterEach(() => {
   delete process.env.INIT_PASSWORD;
   delete process.env.INIT_PASSWORD_FILE;
