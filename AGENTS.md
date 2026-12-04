@@ -634,3 +634,9 @@
     - Endpoint `/api/admin/interface/cps` НИЧЕГО не применяет — только возвращает params, UI заполняет форму (data Object.assign), сохранение = обычный Save (штанга params_changed_at срабатывает штатно). Список CPS_PROFILE_OPTIONS в interface.vue дублирует серверный CPS_PROFILES (server util недоступен клиенту) — синхронизировать руками.
     - `GET /api/client/:id/amnezia-link` → `vpn://`+packAmneziaQr (тот же контейнер, что QR; без strip декоя — лимита QR нет). Кнопка в QR-диалоге (amnezia tab), clipboard.
     - Тесты cps.test.mjs: префиксы протоколов по первому <b>-блоку, even-hex, границы schema (i<10000, jmax≤1280), mimicAll, rc≤64. Vitest 130/130.
+
+145. **CI Lint впервые полностью зелёный (2254827)** — закрыты все ветки jobs, уроки:
+    - Боевой гейт = `pnpm lint` (`eslint .` с eslint.config.mjs: import/order, prefer-const, no-unsafe-*), local eslint.local.mjs его НЕ покрывает — после любых правок сверяться с CI-аннотациями (`jobs[].check_run_url + '/annotations'` через API — работает, в отличие от logs/403).
+    - Python `.replace()` по prettier-отформатированному коду молча мимо (перенос строк): ВСЕГДА assert после replace; для точечных правок — патч-инструмент, а не kernel-замена (инцидент: «fix» a9d9523 не чинил cps.ts, зелёный стало только с 2254827).
+    - knip: для Nuxt-приложения измерение `files` вранье в принципе (auto-import компонентов) — убрано из include; baseline ignoreIssues расширен на auto-import-потребителей (types.ts serverTypes, ClientGetSchema→handler.ts); @heroicons/vue (сабпуть-импорты), js-sha256, timeago.js — реально используются, в ignoreDependencies.
+    - `format:check` = `prettier . --check` из src/ — после ручной генерации JSON (knip.json) гонять prettier.
