@@ -56,8 +56,24 @@ async function sendTelegram(config: NotifyConfigType, text: string) {
     }
   );
   if (!res.ok) {
-    // never include the token in the log line
-    throw new Error(`Telegram sendMessage responded ${res.status}`);
+    // Telegram explains the problem in the JSON body ("Bad Request: chat
+    // not found", "Forbidden: bot is not a member...", ...) — surface it in
+    // the test result. never include the token in the log line.
+    let reason = '';
+    try {
+      const body: unknown = await res.json();
+      const description =
+        typeof body === 'object' &&
+        body !== null &&
+        'description' in body &&
+        typeof body.description === 'string'
+          ? body.description
+          : '';
+      if (description) reason = `: ${description.slice(0, 200)}`;
+    } catch {
+      // non-JSON error body — status alone is all we have
+    }
+    throw new Error(`Telegram sendMessage responded ${res.status}${reason}`);
   }
 }
 
