@@ -286,6 +286,8 @@
         "login_failed": "登录失败",
         "login": "登录",
         "client_created": "新增客户端",
+        "client_enabled": "客户端已启用",
+        "client_disabled": "客户端已禁用",
         "client_deleted": "删除客户端",
         "user_created": "新增用户",
         "user_deleted": "删除用户",

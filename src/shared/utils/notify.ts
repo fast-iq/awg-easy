@@ -34,6 +34,8 @@ export const NOTIFY_EVENT_KEYS = [
   'login',
   'client.created',
   'client.deleted',
+  'client.enabled',
+  'client.disabled',
   'user.created',
   'user.deleted',
   'user.password_changed',

@@ -117,9 +117,16 @@ export async function maybeNotify(entry: {
   const config = await loadConfig();
   if (!shouldNotify(config, entry.action)) return;
   const now = Date.now();
-  const last = lastPushAt.get(entry.action) ?? 0;
+  // login-style events are throttled per action (brute-force wall), while
+  // client toggles are distinct events per client — the admin flipping five
+  // clients must get five notifications, not one
+  const throttleKey =
+    entry.action === 'client.enabled' || entry.action === 'client.disabled'
+      ? `${entry.action}|${entry.target ?? ''}`
+      : entry.action;
+  const last = lastPushAt.get(throttleKey) ?? 0;
   if (now - last < THROTTLE_MS) return;
-  lastPushAt.set(entry.action, now);
+  lastPushAt.set(throttleKey, now);
   await deliver(config as NotifyConfigType, entry);
 }
 

@@ -290,6 +290,8 @@
         "login_failed": "Неудачный вход",
         "login": "Вход",
         "client_created": "Клиент добавлен",
+        "client_enabled": "Клиент включён",
+        "client_disabled": "Клиент выключен",
         "client_deleted": "Клиент удалён",
         "user_created": "Пользователь добавлен",
         "user_deleted": "Пользователь удалён",

@@ -290,6 +290,8 @@
         "login_failed": "Failed login",
         "login": "Login",
         "client_created": "Client added",
+        "client_enabled": "Client enabled",
+        "client_disabled": "Client disabled",
         "client_deleted": "Client deleted",
         "user_created": "User added",
         "user_deleted": "User deleted",

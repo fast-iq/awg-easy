@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import {
   NOTIFY_DEFAULT_CONFIG,
+  NOTIFY_EVENT_KEYS,
   buildWebhookPayload,
   formatNotifyText,
   isNotifyConfig,
@@ -103,6 +104,35 @@ test('webhook URL must be plain http(s)', () => {
   expect(isSafeWebhookUrl('file:///etc/passwd')).toBe(false);
   expect(isSafeWebhookUrl('data:text/plain,hi')).toBe(false);
   expect(isSafeWebhookUrl('not a url')).toBe(false);
+});
+
+test('client enable/disable events are notify-able and match endpoints', () => {
+  expect(NOTIFY_EVENT_KEYS).toContain('client.enabled');
+  expect(NOTIFY_EVENT_KEYS).toContain('client.disabled');
+  const cfg = config({
+    enabled: true,
+    events: ['client.enabled', 'client.disabled'],
+  });
+  expect(shouldNotify(cfg, 'client.enabled')).toBe(true);
+  expect(shouldNotify(cfg, 'client.disabled')).toBe(true);
+  // drift guard: the audit action strings in the endpoints must stay equal
+  // to the notify keys (logAudit -> maybeNotify matches them verbatim)
+  const enable = readFileSync(
+    resolve(
+      import.meta.dirname,
+      '../server/api/client/[clientId]/enable.post.ts'
+    ),
+    'utf8'
+  );
+  const disable = readFileSync(
+    resolve(
+      import.meta.dirname,
+      '../server/api/client/[clientId]/disable.post.ts'
+    ),
+    'utf8'
+  );
+  expect(enable).toContain("'client.enabled'");
+  expect(disable).toContain("'client.disabled'");
 });
 
 // single ALTER drift guard (cf. the 0002/0004 lessons in AGENTS.md)
