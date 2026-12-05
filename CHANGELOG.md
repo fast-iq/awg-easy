@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.3] - 2026-12-05
+
+### Added
+
+- `POST /notify/report?key=...` — forensic report upload endpoint for awg-watchdog
+  routers (raw tar.gz body ≤10 MB, key = sha256(botToken+":awg-report") first 16
+  hex chars), forwarded to Telegram via sendDocument. Key shown in
+  Admin → General (report upload key block) when Telegram is configured.
 ## [15.2.2] - 2026-12-04
 
 ### Added

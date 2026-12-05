@@ -320,7 +320,9 @@
       },
       "test": "Отправить тест",
       "testOk": "Тест доставлен",
-      "testFail": "Тест не прошёл"
+      "testFail": "Тест не прошёл",
+      "report_key_title": "Ключ загрузки отчётов с роутеров",
+      "report_key_hint": "В /etc/awg-watchdog.conf на роутере: REPORT_KEY=<этот ключ> и REPORT_URL=<адрес панели>/notify/report — тогда awg-watchdog будет присылать форензик-архивы сюда, и они появятся в этом Telegram-чате как документы."
     }
   },
   "zod": {

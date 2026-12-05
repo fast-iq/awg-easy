@@ -2,6 +2,7 @@
 // filtering, message formatting, config validation, plus the 0006 column
 // drift guard — same rules the notifier and the admin form rely on.
 import { readFileSync } from 'node:fs';
+import { reportUploadKey } from '../server/utils/reportKey.ts';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import {
@@ -155,4 +156,11 @@ test('migration 0006 adds notify_config column as the only statement', () => {
   );
   expect(sql).toContain('notify_config');
   expect(sql.split('--> statement-breakpoint').length).toBe(1);
+});
+
+test('router report upload key is derived, stable, 16 hex chars', () => {
+  const k = reportUploadKey('123456:AAA-bbb');
+  expect(k).toMatch(/^[0-9a-f]{16}$/);
+  expect(reportUploadKey('123456:AAA-bbb ')).toBe(k); // trimmed
+  expect(reportUploadKey('999999:AAA-bbb')).not.toBe(k);
 });

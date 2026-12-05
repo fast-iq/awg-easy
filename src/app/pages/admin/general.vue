@@ -155,6 +155,20 @@
           </span>
         </p>
       </FormGroup>
+      <FormGroup v-if="reportKey">
+        <p class="text-primary-text font-semibold">
+          {{ $t('admin.notify.report_key_title') }}
+        </p>
+        <p class="text-secondary-text text-sm">
+          {{ $t('admin.notify.report_key_hint') }}
+        </p>
+        <input
+          class="bg-panel-primary text-primary-text w-fit rounded-lg border-0 px-3 py-1 font-mono"
+          readonly
+          :value="reportKey"
+          @click="$event.target.select()"
+        />
+      </FormGroup>
     </FormElement>
   </main>
 </template>
@@ -187,6 +201,17 @@ watchEffect(() => {
       ...notifyData.value,
       events: [...notifyData.value.events],
     };
+  }
+});
+
+const reportKey = ref('');
+
+onMounted(async () => {
+  try {
+    const res = await $fetch('/api/admin/report-key');
+    reportKey.value = res.key ?? '';
+  } catch {
+    /* telegram not configured */
   }
 });
 
