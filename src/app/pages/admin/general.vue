@@ -166,7 +166,7 @@
           class="bg-panel-primary text-primary-text w-fit rounded-lg border-0 px-3 py-1 font-mono"
           readonly
           :value="reportKey"
-          @click="$event.target.select()"
+          @click="($event.target as HTMLInputElement).select()"
         />
       </FormGroup>
     </FormElement>

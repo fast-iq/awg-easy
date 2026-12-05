@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
   );
   form.append(
     'document',
-    new Blob([body], { type: 'application/gzip' }),
+    new Blob([new Uint8Array(body)], { type: 'application/gzip' }),
     `awg-report-${Date.now()}.tgz`
   );
 
