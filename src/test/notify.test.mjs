@@ -145,7 +145,7 @@ test('client enable/disable events are notify-able and match endpoints', () => {
   expect(wireguard).toContain("'client.disconnected'");
   // presence window must be the named constant, never an inline 10-min expr
   expect(wireguard).toContain('PRESENCE_ONLINE_WINDOW_MS = 5 * 60_000');
-  expect(wireguard).toContain('< PRESENCE_ONLINE_WINDOW_MS');
+  expect(wireguard).toMatch(/<\s*PRESENCE_ONLINE_WINDOW_MS;/);
   expect(wireguard).not.toContain('< 1000 * 60 * 10;');
 });
 

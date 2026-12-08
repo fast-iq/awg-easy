@@ -43,7 +43,8 @@ function trackClientPresence(
     const online =
       entry?.latestHandshakeAt !== undefined &&
       entry?.latestHandshakeAt !== null &&
-      Date.now() - entry.latestHandshakeAt.getTime() < PRESENCE_ONLINE_WINDOW_MS;
+      Date.now() - entry.latestHandshakeAt.getTime() <
+        PRESENCE_ONLINE_WINDOW_MS;
     const prev = peerOnline.get(client.publicKey);
     if (prev === undefined) {
       // first sighting (boot seed or brand-new client): record, and notify
