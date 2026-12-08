@@ -19,6 +19,16 @@ const peerOnline = new Map<string, boolean>();
 let peerOnlineSeeded = false;
 
 /**
+ * Presence detection window: a peer counts as offline once its last
+ * handshake is older than this. Deliberately SHORTER than the 10-minute
+ * isPeerConnected display threshold in the panel: AmneziaWG re-handshakes
+ * every ~2-3 min while up, so 5 min flags a real drop within one cron tick
+ * plus one missed rekey, while a 6-minute outage (field case 12-08) used to
+ * flip nothing at 10 min and produced no notifications at all.
+ */
+export const PRESENCE_ONLINE_WINDOW_MS = 5 * 60_000;
+
+/**
  * Diff wg dump against the tracked presence and push
  * client.connected / client.disconnected notifications on edges.
  * Fire-and-forget: delivery problems must never break the cron job.
@@ -33,7 +43,7 @@ function trackClientPresence(
     const online =
       entry?.latestHandshakeAt !== undefined &&
       entry?.latestHandshakeAt !== null &&
-      Date.now() - entry.latestHandshakeAt.getTime() < 1000 * 60 * 10;
+      Date.now() - entry.latestHandshakeAt.getTime() < PRESENCE_ONLINE_WINDOW_MS;
     const prev = peerOnline.get(client.publicKey);
     if (prev === undefined) {
       // first sighting (boot seed or brand-new client): record, and notify
