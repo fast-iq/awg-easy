@@ -156,18 +156,18 @@
         </p>
       </FormGroup>
       <FormGroup v-if="reportKey">
-        <p class="text-primary-text font-semibold">
+        <p class="text-primary-text col-span-2 font-semibold">
           {{ $t('admin.notify.report_key_title') }}
         </p>
-        <p class="text-secondary-text text-sm">
-          {{ $t('admin.notify.report_key_hint') }}
-        </p>
         <input
-          class="bg-panel-primary text-primary-text w-fit rounded-lg border-0 px-3 py-1 font-mono"
+          class="bg-panel-primary text-primary-text col-span-2 w-full rounded-lg border-0 px-3 py-1 font-mono"
           readonly
           :value="reportKey"
           @click="($event.target as HTMLInputElement).select()"
         />
+        <p class="text-secondary-text col-span-2 text-sm">
+          {{ $t('admin.notify.report_key_hint') }}
+        </p>
       </FormGroup>
     </FormElement>
   </main>
