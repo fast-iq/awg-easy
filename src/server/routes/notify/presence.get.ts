@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, message: 'invalid key' });
   }
 
-  let dump: Awaited<ReturnType<typeof wg.dump>> | null = [];
+  let dump: Awaited<ReturnType<typeof wg.dump>> | null;
   let dumpError: string | null = null;
   try {
     const iface = await Database.interfaces.get();
