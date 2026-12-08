@@ -68,14 +68,14 @@ async function botLoop() {
         await sleep(ERROR_PAUSE_MS);
         continue;
       }
-      let poll = await api(token, 'getUpdates', {
+      const poll = await api(token, 'getUpdates', {
         offset,
         timeout: POLL_TIMEOUT_S,
         allowed_updates: ['message'],
       });
       if (!poll.ok && !webhookCleared) {
         // a previously configured webhook makes getUpdates return 409 —
-        // commands need the polling channel, so clear it once
+        // commands need the polling channel, so clear it once and re-poll
         if (/conflict|webhook/i.test(poll.description ?? '')) {
           await api(token, 'deleteWebhook', { drop_pending_updates: false });
           webhookCleared = true;
@@ -123,11 +123,7 @@ async function botLoop() {
 
 async function buildOnlineReply(): Promise<string> {
   const clients = await Database.clients.getAll();
-  let dump: {
-    publicKey: string;
-    endpoint?: string;
-    latestHandshakeAt?: Date | null;
-  }[] = [];
+  let dump: Awaited<ReturnType<typeof wg.dump>> = [];
   try {
     const iface = await Database.interfaces.get();
     dump = await wg.dump(iface.name);

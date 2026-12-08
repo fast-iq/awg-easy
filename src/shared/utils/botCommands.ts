@@ -23,7 +23,7 @@ export function parseBotCommand(
   const first = text.trim().split(/\s+/)[0]?.toLowerCase();
   if (!first) return null;
   const bare = first.startsWith('/') ? first.slice(1) : first;
-  const name = bare.split('@')[0];
+  const name = bare.split('@')[0] ?? '';
   return commands.includes(name) ? { name } : null;
 }
 
