@@ -102,11 +102,24 @@ async function botLoop() {
         // strict single-chat gate: the configured target chat only
         if (String(msg.chat.id) !== chat) continue;
         const cmd = parseBotCommand(msg.text, BOT_COMMANDS);
-        if (!cmd) continue;
-        const reply =
-          cmd.name === 'online'
-            ? await buildOnlineReply()
-            : 'awg-easy commands:\n/online — who is connected right now';
+        // fail LOUD in the authorized chat: silence on /online is how the
+        // 12-08 field case hid (a DB/dump throw used to kill the reply with
+        // only a console line). Typos get a hint, unknown text gets nothing.
+        let reply: string | null = null;
+        if (cmd?.name === 'online') {
+          try {
+            reply = await buildOnlineReply();
+          } catch (err) {
+            reply = `awg-easy: /online failed — ${
+              err instanceof Error ? err.message : String(err)
+            }`;
+          }
+        } else if (cmd?.name === 'help') {
+          reply = 'awg-easy commands:\n/online — who is connected right now';
+        } else if (msg.text.trim().startsWith('/')) {
+          reply = 'awg-easy: unknown command. Try /online';
+        }
+        if (reply === null) continue;
         await api(token, 'sendMessage', {
           chat_id: msg.chat.id,
           text: reply,

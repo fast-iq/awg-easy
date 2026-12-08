@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import debug from 'debug';
-import { maybeNotify } from './notifier';
+import { maybeNotify, notifyGate } from './notifier';
 import { pickQrPayload, stripDecoys, tryEncodeQrSvg } from './qr';
 import type { InterfaceType } from '#db/repositories/interface/types';
 
@@ -27,6 +27,20 @@ let peerOnlineSeeded = false;
  * flip nothing at 10 min and produced no notifications at all.
  */
 export const PRESENCE_ONLINE_WINDOW_MS = 5 * 60_000;
+
+/**
+ * Presence diagnostics counters, exposed via GET /notify/presence (report-key
+ * gated). The field case 12-08: a 8m47s laptop outage produced no push —
+ * counters make each stage (cron alive / dump ok / edge fired / gate reason)
+ * separately observable without shell access.
+ */
+export const presenceCounters = {
+  ticks: 0,
+  lastTickAt: 0,
+  edges: 0,
+  lastEdge: '',
+  lastDumpError: null as string | null,
+};
 
 /**
  * Diff wg dump against the tracked presence and push
@@ -56,6 +70,30 @@ function trackClientPresence(
     } else {
       peerOnline.set(client.publicKey, online);
     }
+    // a real edge: always leave a log line + counter, and if the notify
+    // config would swallow it, say WHY (the whole point of /notify/presence)
+    presenceCounters.edges += 1;
+    presenceCounters.lastEdge = `${client.name} -> ${
+      online ? 'online' : 'offline'
+    } ${new Date().toISOString()}`;
+    console.log(
+      `presence: ${client.name} -> ${online ? 'online' : 'offline'} ` +
+        `(handshake ${
+          entry?.latestHandshakeAt
+            ? Math.round(
+                (Date.now() - entry.latestHandshakeAt.getTime()) / 1000
+              ) + 's'
+            : 'never'
+        } ago)`
+    );
+    void notifyGate(online ? 'client.connected' : 'client.disconnected')
+      .then((gate: { deliver: boolean; reason: string }) => {
+        if (!gate.deliver)
+          console.warn(
+            `presence edge NOT notified (${gate.reason}): ${client.name}`
+          );
+      })
+      .catch(() => undefined);
     void maybeNotify({
       action: online ? 'client.connected' : 'client.disconnected',
       username: 'system',
@@ -483,6 +521,8 @@ class WireGuard {
   }
 
   async cronJob() {
+    presenceCounters.ticks += 1;
+    presenceCounters.lastTickAt = Date.now();
     const clients = await Database.clients.getAll();
     const { autoDeleteExpiredClients } = await Database.general.getConfig();
     let needsSave = false;
@@ -519,6 +559,7 @@ class WireGuard {
     try {
       const wgInterface = await Database.interfaces.get();
       const dump = await wg.dump(wgInterface.name);
+      presenceCounters.lastDumpError = null;
       trackClientPresence(clients, dump);
       const publicKeyToId = new Map(
         clients.map((client) => [client.publicKey, client.id])
@@ -541,6 +582,8 @@ class WireGuard {
       WG_DEBUG('Traffic sampling failed.');
       // The dump also fails during interface startup/restart windows; a
       // cron fires it every minute, so log the transition only.
+      presenceCounters.lastDumpError =
+        err instanceof Error ? err.message : String(err);
       if (this.#trafficSampleHealthy) {
         this.#trafficSampleHealthy = false;
         console.error('Traffic sampling failed (repeats suppressed):', err);

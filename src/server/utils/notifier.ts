@@ -158,6 +158,35 @@ export async function maybeNotify(entry: {
 }
 
 /**
+ * Explain WITHOUT side effects whether an action would currently be pushed.
+ * Used by presence diagnostics: an edge that the config swallows must become
+ * visible (disabled flag / missing event chip / throttle), not silent.
+ */
+export async function notifyGate(
+  action: string,
+  target = ''
+): Promise<{ deliver: boolean; reason: string }> {
+  const config = await loadConfig();
+  if (!config) return { deliver: false, reason: 'not_configured' };
+  if (!config.enabled) return { deliver: false, reason: 'disabled' };
+  const hasTelegram =
+    config.telegramBotToken.trim() !== '' &&
+    config.telegramChatId.trim() !== '';
+  const hasWebhook = config.webhookUrl.trim() !== '';
+  if (!hasTelegram && !hasWebhook)
+    return { deliver: false, reason: 'no_channel' };
+  if (!(config.events.includes('*') || config.events.includes(action)))
+    return { deliver: false, reason: 'event_not_selected' };
+  const throttleKey = PER_TARGET_ACTIONS.has(action)
+    ? `${action}|${target}`
+    : action;
+  const last = lastPushAt.get(throttleKey) ?? 0;
+  if (Date.now() - last < THROTTLE_MS)
+    return { deliver: false, reason: 'throttled' };
+  return { deliver: true, reason: 'ok' };
+}
+
+/**
  * Admin "send test" path: uses the saved config, ignores enabled flag and
  * throttle so the admin can verify credentials before turning notifications on.
  */
