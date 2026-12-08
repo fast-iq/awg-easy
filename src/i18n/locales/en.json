@@ -322,7 +322,8 @@
       "testOk": "Test delivered",
       "testFail": "Test failed",
       "report_key_title": "Router report upload key",
-      "report_key_hint": "Put in the router's /etc/awg-watchdog.conf: REPORT_KEY=<this key> and REPORT_URL=<panel URL>/notify/report — then awg-watchdog delivers forensic archives here and they arrive in this Telegram chat as documents."
+      "report_key_hint": "Put in the router's /etc/awg-watchdog.conf: REPORT_KEY=<this key> and REPORT_URL=<panel URL>/notify/report — then awg-watchdog delivers forensic archives here and they arrive in this Telegram chat as documents.",
+      "botCommands": "Tip: send /online to the bot to list who is connected right now."
     }
   },
   "zod": {

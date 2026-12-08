@@ -318,7 +318,8 @@
       "testOk": "测试已送达",
       "testFail": "测试失败",
       "report_key_title": "路由器报告上传密钥",
-      "report_key_hint": "在路由器的 /etc/awg-watchdog.conf 中设置：REPORT_KEY=<此密钥> 和 REPORT_URL=<面板地址>/notify/report，awg-watchdog 会将取证归档上传到这里，并以文档形式发送到本 Telegram 聊天。"
+      "report_key_hint": "在路由器的 /etc/awg-watchdog.conf 中设置：REPORT_KEY=<此密钥> 和 REPORT_URL=<面板地址>/notify/report，awg-watchdog 会将取证归档上传到这里，并以文档形式发送到本 Telegram 聊天。",
+      "botCommands": "提示：向机器人发送 /online 可获取当前已连接客户端列表。"
     }
   },
   "zod": {

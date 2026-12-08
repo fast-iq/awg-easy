@@ -137,6 +137,9 @@
             </label>
           </div>
         </div>
+        <p class="col-span-2 mt-2 text-sm text-gray-500 dark:text-gray-400">
+          {{ $t('admin.notify.botCommands') }}
+        </p>
       </FormGroup>
       <FormGroup>
         <FormHeading>{{ $t('form.actions') }}</FormHeading>
