@@ -9,7 +9,7 @@ export type OnlineRowType = {
   online: boolean;
   /** ms since the last wireguard handshake, null = never seen */
   lastSeenAgoMs: number | null;
-  endpoint?: string;
+  endpoint?: string | null;
 };
 
 /**
