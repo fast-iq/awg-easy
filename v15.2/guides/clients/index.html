@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://fast-iq.github.io/awg-easy/v15.2/guides/clients/">
       
       
-        <link rel="prev" href="../cli/">
+        <link rel="prev" href="../client-compat/">
       
       
         <link rel="next" href="../setup/">
@@ -1700,6 +1700,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../client-compat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2146,7 +2174,9 @@
 <li><strong>Persistent Keepalive</strong>: The interval for sending keepalive packets to the server.</li>
 </ul>
 <h2 id="hooks"><a class="toclink" href="#hooks">Hooks</a></h2>
-<p>This can only be used for clients that use <code>wg-quick</code>. Setting this will throw a error when importing the config on other clients.</p>
+<p>wg-quick-style shell hooks. <code>wg-quick</code> and the Windows client run them;
+Apple and some third-party apps don't. Leave empty for mixed fleets.
+See <a href="../client-compat/">Client Compatibility</a>.</p>
 <ul>
 <li><strong>PreUp</strong>: Commands to run before the interface is brought up.</li>
 <li><strong>PostUp</strong>: Commands to run after the interface is brought up.</li>
