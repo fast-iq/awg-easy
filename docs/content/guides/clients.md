@@ -36,7 +36,9 @@ The DNS server that the client will use.
 
 ## Hooks
 
-This can only be used for clients that use `wg-quick`. Setting this will throw a error when importing the config on other clients.
+wg-quick-style shell hooks. `wg-quick` and the Windows client run them;
+Apple and some third-party apps don't. Leave empty for mixed fleets.
+See [Client Compatibility](client-compat.md).
 
 - **PreUp**: Commands to run before the interface is brought up.
 - **PostUp**: Commands to run after the interface is brought up.

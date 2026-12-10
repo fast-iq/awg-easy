@@ -313,4 +313,25 @@ describe('InterfaceUpdateSchema — HPK requires S1-S4 >= 12 (#2804)', () => {
       }).success
     ).toBe(true);
   });
+
+  // Windows client (amneziawg-windows-client) validates H1-H4 as int32, so
+  // values above 2^31-1 fail config import there — server must not allow them.
+  test('H above 2147483647 is rejected', () => {
+    const res = InterfaceUpdateSchema.safeParse({ ...base, h1: 2147483648 });
+    expect(res.success).toBe(false);
+    expect(
+      InterfaceUpdateSchema.safeParse({ ...base, h4: 2147483647 }).success
+    ).toBe(true);
+  });
+
+  // amneziawg-linux-kernel-module drops exactly-handshake-sized transport
+  // packets when RandomTrailers is off; S2 = S4 + 4 kills the session.
+  test('S2 equal to S4 + 4 is rejected', () => {
+    expect(
+      InterfaceUpdateSchema.safeParse({ ...base, s4: 40, s2: 44 }).success
+    ).toBe(false);
+    expect(
+      InterfaceUpdateSchema.safeParse({ ...base, s4: 40, s2: 45 }).success
+    ).toBe(true);
+  });
 });

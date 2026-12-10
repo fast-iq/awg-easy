@@ -96,27 +96,30 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
         .max(S2_MAX_MTU, {
           message: `S2 must be between 0 and ${S2_MAX_MTU}`,
         }),
-      // Magic headers must be > 4 to enable obfuscation
+      // Magic headers must be > 4 to enable obfuscation.
+      // Upper bound is 2^31-1 even though the wire format is uint32:
+      // the Windows client validates H1-H4 as int32 (upstream issue), so
+      // values above 2147483647 break config import there.
       h1: z
         .number()
         .int()
         .min(5, { message: 'H1 must be > 4 to enable obfuscation' })
-        .max(0xffffffff, { message: 'H1 must be a valid uint32' }),
+        .max(2147483647, { message: 'H1 must be <= 2147483647' }),
       h2: z
         .number()
         .int()
         .min(5, { message: 'H2 must be > 4 to enable obfuscation' })
-        .max(0xffffffff, { message: 'H2 must be a valid uint32' }),
+        .max(2147483647, { message: 'H2 must be <= 2147483647' }),
       h3: z
         .number()
         .int()
         .min(5, { message: 'H3 must be > 4 to enable obfuscation' })
-        .max(0xffffffff, { message: 'H3 must be a valid uint32' }),
+        .max(2147483647, { message: 'H3 must be <= 2147483647' }),
       h4: z
         .number()
         .int()
         .min(5, { message: 'H4 must be > 4 to enable obfuscation' })
-        .max(0xffffffff, { message: 'H4 must be a valid uint32' }),
+        .max(2147483647, { message: 'H4 must be <= 2147483647' }),
       // AmneziaWG 1.5 parameters
       s3: z
         .number()
@@ -176,6 +179,13 @@ export const InterfaceUpdateSchema = schemaForType<InterfaceUpdateType>()(
     })
     .refine((data) => data.s1 + 56 !== data.s2, {
       message: 'S1 + 56 must not equal S2',
+      path: ['s2'],
+    })
+    .refine((data) => data.s2 !== data.s4 + 4, {
+      // amneziawg-linux-kernel-module drops transport packets that end up
+      // exactly handshake-sized when RandomTrailers is off — with S2 = S4 + 4
+      // the whole session dies on Linux clients (upstream issue).
+      message: 'S2 must not equal S4 + 4',
       path: ['s2'],
     })
     .refine(

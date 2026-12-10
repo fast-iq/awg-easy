@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.8] - 2026-12-10
+
+### Added
+
+- `docs/content/guides/client-compat.md` — client compatibility guide: which
+  client (Windows/Linux kernel module/userspace awg-go/Android/iOS/OpenWrt)
+  supports which AWG feature set, quirks (hooks, IPv6 split routing,
+  wake-from-sleep) and why the parameter rules below exist.
+
+### Fixed
+
+- Interface validation now refuses parameter values known to break official
+  clients: `H1-H4 > 2147483647` (Windows client checks magic headers as
+  int32 — such configs fail import there) and `S2 = S4 + 4` (Linux kernel
+  module drops exactly-handshake-sized transport packets with
+  `RandomTrailers` off — silent session death). First-run generator was
+  always inside the safe ranges; this closes the manual-entry hole.
 ## [15.2.3] - 2026-12-05
 
 ### Added
