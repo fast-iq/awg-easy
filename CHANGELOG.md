@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.9] - 2026-12-10
+
+### Security
+
+- Dependency overrides: global `tar: '>=8.0.5'` in `pnpm-workspace.yaml`.
+  The previous `tar@7.5.1` selector matched only that exact request, so a new
+  7.5.22 (requested as `^7.5.13` by giget@3) slipped into the image and
+  re-triggered the Trivy HIGH gate (CVE-2026-140118/119/229). All tar
+  consumers are build-chain only (nitropack/giget/node-pre-gyp); the runtime
+  image contains no tar code, so forcing the 8.x major is safe.
+
 ## [15.2.8] - 2026-12-10
 
 ### Added
