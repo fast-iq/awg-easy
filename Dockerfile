@@ -178,6 +178,8 @@ RUN cd /app/server && \
 
 	if [ ! -d node_modules/vue-router ]; then npm cache clean --force || true; rm -rf node_modules; fi && \
 
+	npm pkg set overrides.tar='>=8.0.5' && \
+
 	npm install --no-save --omit=dev --no-audit --no-fund libsql@0.5.29 && \
 
 	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.46 && \

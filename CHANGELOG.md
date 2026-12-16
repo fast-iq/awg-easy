@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.10] - 2026-12-16
+
+### Security
+
+- Dockerfile: also pin `tar: '>=8.0.5'` via npm `overrides` in the final
+  stage. The libsql/vue `npm install --no-save` on top of `.output/server`
+  resolves deps fresh (npm ignores pnpm's lockfile), so it re-added vulnerable
+  node-tar 7.5.22 under `/app/server/node_modules` even though the pnpm tree
+  only contained 8.0.5 — which kept tripping the Trivy HIGH gate.
+
 ## [15.2.9] - 2026-12-10
 
 ### Security
