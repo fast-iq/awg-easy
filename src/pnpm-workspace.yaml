@@ -7,6 +7,9 @@ overrides:
   # (nitropack/giget/node-pre-gyp), в рантайм-образе tar нет (install-скрипты
   # выключены: allowBuilds), рантайм-кода нет → мажор 7→8 безопасен.
   tar: '>=8.0.5'
+  # node-semver ReDoS в range parsing (Dependabot #41, medium; фикс 6.3.2).
+  # 6.x ветка — transitive build-chain; 7.x в дереве уже безопасен.
+  semver@6: '>=6.3.2 <7'
   h3@1.15.4: '>=1.15.6'
   defu@6.1.4: '>=6.1.7'
   flatted@3.3.3: '>=3.4.0'

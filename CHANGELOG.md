@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.11] - 2026-12-16
+
+### Security
+
+- `semver@6: '>=6.3.2 <7'` pnpm override (Dependabot #41): node-semver ReDoS
+  in range parsing. 6.3.1 was a transitive build-chain dep; the lock now
+  resolves 6.3.2. 144/144 vitest.
+- `.trivyignore`: three more node-tar IDs (140118/119/229) in the established
+  base-image-npm-vendored batch — verified by a from-registry trivy scan that
+  the flagged tar@7.5.22 lives at
+  `/usr/local/lib/node_modules/npm/node_modules/tar` (npm's own copy inside
+  node:24-alpine; npm@12 still vendors tar@^7.5.22, so this cannot be fixed
+  by an npm upgrade and clears itself on the next base-image refresh).
+
 ## [15.2.10] - 2026-12-16
 
 ### Security
