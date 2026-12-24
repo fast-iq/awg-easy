@@ -19,6 +19,10 @@ jobs:
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
+          # hadolint-action >= v3.4 defaults failure-threshold to `info`, which
+          # turned our intentional DL3062 warning into a hard failure. Keep the
+          # v3.1 semantics explicitly.
+          failure-threshold: error
           # DL3025 is a false positive in the action's hadolint v2.12.0 image:
           # it cannot parse "HEALTHCHECK --interval=... CMD /bin/sh -c ..." and
           # flags the JSON-looking CMD. Fixed upstream (v2.15.0, commit 6e37923).
@@ -29,7 +33,10 @@ jobs:
           # DL3059/DL3019: consecutive RUN and --no-cache suggestions — most
           # already fixed in Dockerfile; remaining cases are intentional
           # (separate cache layers for kernel module build steps).
-          ignore: DL3025,DL3003,DL3016,DL3018,DL4006,DL3059,DL3019
+          # DL3062: `go install <pkg>` without @version is deliberate for
+          # amneziawg-go (we intentionally track the fork's latest userspace,
+          # freshness enforced via GO_BUST build arg).
+          ignore: DL3025,DL3003,DL3016,DL3018,DL4006,DL3059,DL3019,DL3062
 
   build:
     name: Build the Docker image
