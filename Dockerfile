@@ -187,7 +187,7 @@ RUN cd /app/server && \
 
 	npm install --no-save --omit=dev --no-audit --no-fund libsql@0.5.29 && \
 
-	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.48 && \
+	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.46 && \
 
 	if [ -f package-lock.json ]; then rm package-lock.json; fi && \
 
