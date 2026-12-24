@@ -75,7 +75,7 @@
   "login": {
     "signIn": "Sign In",
     "rememberMe": "Remember me",
-    "rememberMeDesc": "Stay logged after closing the browser",
+    "rememberMeDesc": "Stay signed in: activity keeps the session alive; without it, logout when the browser closes or after the session timeout",
     "insecure": "You can't log in with an insecure connection. Use HTTPS.",
     "2faRequired": "Two Factor Authentication is required",
     "2faWrong": "Two Factor Authentication is wrong"
@@ -165,7 +165,7 @@
   "admin": {
     "general": {
       "sessionTimeout": "Session Timeout",
-      "sessionTimeoutDesc": "Session duration for Remember Me (seconds)",
+      "sessionTimeoutDesc": "Hard limit for normal logins; idle timeout for \"Remember me\" sessions (seconds)",
       "metrics": "Metrics",
       "metricsPassword": "Password",
       "metricsPasswordDesc": "Bearer Password for the metrics endpoint (password or argon2 hash)",

@@ -57,6 +57,9 @@ export default defineEventHandler(async (event) => {
 
   const data = await session.update({
     userId: user.id,
+    // Persisted inside the sealed payload: the server (not just the cookie
+    // attributes) decides whether the session slides on activity.
+    ...(remember ? { remember: true } : {}),
   });
 
   logAudit(event, user, 'login');

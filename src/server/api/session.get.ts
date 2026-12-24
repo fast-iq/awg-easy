@@ -14,6 +14,10 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  // Navigation-only case of the sliding window (remembered sessions):
+  // every page load hits /api/session through the auth store.
+  await touchWGSession(event);
+
   return {
     id: user.id,
     role: user.role,

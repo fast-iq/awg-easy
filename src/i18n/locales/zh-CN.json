@@ -75,7 +75,7 @@
   "login": {
     "signIn": "登录系统",
     "rememberMe": "记住我",
-    "rememberMeDesc": "关闭浏览器后保持登录状态",
+    "rememberMeDesc": "保持登录：有操作时自动延长会话；未开启时，关闭浏览器或会话超时后退出",
     "insecure": "无法通过不安全连接登录。请使用HTTPS。",
     "2faRequired": "需要进行双重认证",
     "2faWrong": "双重认证验证码错误"
@@ -161,7 +161,7 @@
   "admin": {
     "general": {
       "sessionTimeout": "会话超时时间",
-      "sessionTimeoutDesc": "'记住我'功能的会话持续时间（秒）",
+      "sessionTimeoutDesc": "普通登录的会话硬性上限；“记住我”会话的空闲超时（秒）",
       "metrics": "监控指标",
       "metricsPassword": "密码",
       "metricsPasswordDesc": "用于监控端点的Bearer密码（支持密码或Argon2哈希）",
