@@ -1,6 +1,6 @@
 {
   "name": "awg-easy",
-  "version": "15.2.15",
+  "version": "15.2.14",
   "description": "The easiest way to run AmneziaWG VPN + Web-based Admin UI.",
   "private": true,
   "type": "module",
@@ -44,7 +44,7 @@
     "is-cidr": "^7.0.3",
     "is-ip": "^5.0.1",
     "js-sha256": "^1.1.0",
-    "nuxt": "^4.7.1",
+    "nuxt": "^4.7.0",
     "otpauth": "^9.6.0",
     "pinia": "^4.1.0",
     "qr": "^0.7.2",
