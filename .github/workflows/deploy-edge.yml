@@ -28,6 +28,10 @@ permissions:
 
 env:
   SHIP_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.ref || 'main') || github.event.workflow_run.head_sha }}
+  # Gating flag for the Codeberg mirror. The `secrets` context is NOT allowed
+  # inside step `if:` expressions (the whole file fails validation), so the
+  # comparison happens here and the step checks env.CODEBERG_READY.
+  CODEBERG_READY: ${{ secrets.CODEBERG_USER != '' && secrets.CODEBERG_PASS != '' }}
 
 jobs:
   docker-build:
@@ -130,12 +134,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Codeberg
-        # Gated on secret presence: the repo has no CODEBERG_* secrets today, so
-        # an ungated docker login fails every run and leaves a "Username and
-        # password required" failure annotation. When the secrets are added and
-        # the codeberg.org image line in Docker meta is uncommented, this step
-        # activates by itself.
-        if: ${{ secrets.CODEBERG_USER != '' && secrets.CODEBERG_PASS != '' }}
+        # Gated on secret presence (see env.CODEBERG_READY): the repo has no
+        # CODEBERG_* secrets today, so an ungated docker login fails every run
+        # and leaves a "Username and password required" failure annotation.
+        # When the secrets are added and the codeberg.org image line in Docker
+        # meta is uncommented, this step activates by itself.
+        if: env.CODEBERG_READY == 'true'
         continue-on-error: true
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
