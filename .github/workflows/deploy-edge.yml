@@ -1,10 +1,20 @@
 name: Edge
 
+# :edge moves ONLY on a fully green "Docker Image CI" run (hadolint, build,
+# trivy, dockle, runtime-smoke, SBOM) for that exact commit — after the
+# v15.2.13 incident where a crash-looping image was pushed to :edge while the
+# security pipeline ran in parallel and then failed. workflow_dispatch stays
+# for explicit manual shipping.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+    inputs:
+      ref:
+        description: "commit/sha to ship (default: main)"
+        required: false
+        type: string
+  workflow_run:
+    workflows: ["Docker Image CI"]
+    types: [completed]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,11 +23,14 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SHIP_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.ref || 'main') || github.event.workflow_run.head_sha }}
+
 jobs:
   docker-build:
     name: Build Docker
     runs-on: ${{ matrix.arch.os }}
-    if: github.repository_owner == 'fast-iq'
+    if: github.repository_owner == 'fast-iq' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'))
     permissions:
       contents: read
       packages: write
@@ -32,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ env.SHIP_REF }}
 
       - name: Prepare
         run: |
@@ -91,11 +104,13 @@ jobs:
   docker-merge:
     name: Merge & Deploy Docker
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'fast-iq'
     permissions:
       contents: read
       packages: write
     needs: docker-build
+    # explicit if: replaces the implicit success() gate — must re-check the
+    # need's result or this job would run after a SKIPPED docker-build
+    if: github.repository_owner == 'fast-iq' && needs.docker-build.result == 'success'
     steps:
       - name: Download digests
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
@@ -147,15 +162,15 @@ jobs:
   docs:
     name: Build & Deploy Docs
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'fast-iq'
     permissions:
       contents: write
       actions: read
+    if: github.repository_owner == 'fast-iq' && needs.docker-merge.result == 'success'
     needs: docker-merge
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ env.SHIP_REF }}
 
       - name: Setup Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
