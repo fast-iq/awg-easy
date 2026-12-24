@@ -164,12 +164,12 @@ jobs:
             sleep 3
           done
           if [ -z "$OK" ]; then
-            echo "::error::panel did not serve v$EXPECTED on /api/information"
+            echo "::error::panel did not serve $EXPECTED on /api/information"
             echo "--- /api/session: $(curl -sS -m 5 -w ' HTTP:%{http_code}' http://127.0.0.1:51821/api/session 2>&1 | head -c 300)"
             docker logs smoke --tail 80 || true
             exit 1
           fi
-          echo "panel booted, serving v$EXPECTED"
+          echo "panel booted, serving $EXPECTED"
           docker rm -f smoke >/dev/null
 
   dockle:
