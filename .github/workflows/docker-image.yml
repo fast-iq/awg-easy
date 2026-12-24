@@ -136,7 +136,10 @@ jobs:
           # (status code + body excerpt) print on every miss — first run ate a
           # silent grep mismatch that looked identical to "never booted".
           set -uo pipefail
-          EXPECTED="$(node -p "require('./src/package.json').version")"
+          # NB: /api/information reports currentRelease WITH a leading "v"
+          # (RELEASE carries the prefix) — matching the bare package.json
+          # version silently missed it and the gate failed a healthy panel.
+          EXPECTED="v$(node -p "require('./src/package.json').version")"
           docker run -d --name smoke --cap-add NET_ADMIN --device /dev/net/tun \
             -e INSECURE=true -e EXPERIMENTAL_AWG=true -p 51821:51821 awg-easy:ci >/dev/null
           OK=
