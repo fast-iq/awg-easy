@@ -53,6 +53,7 @@ jobs:
           load: true
           platforms: ${{ matrix.arch.platform }}
           tags: ghcr.io/fast-iq/awg-easy:pr
+          build-args: GO_BUST=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=min,scope=build-${{ env.PLATFORM_PAIR }}
 

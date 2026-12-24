@@ -69,6 +69,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           tags: ghcr.io/fast-iq/awg-easy
           outputs: type=image,push-by-digest=true,name-canonical=true,push=true
+          build-args: GO_BUST=${{ github.run_id }}
           cache-from: type=gha,scope=build-${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,mode=min,scope=build-${{ env.PLATFORM_PAIR }}
 

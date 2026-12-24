@@ -1,4 +1,4 @@
-FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
+FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 
 WORKDIR /app
 
@@ -118,20 +118,23 @@ RUN mkdir -p /build/module && \
 
 # module is unavailable, e.g. non-Alpine hosts)
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS amneziawg_go_builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS amneziawg_go_builder
 
 ARG TARGETARCH
+# GO_BUST: `go get -u` above the line is useless if this RUN layer is
+# buildx-cached from an older build — x/net v0.63.0 sat in the shipped binary
+# for exactly this reason (CVE-2026-97044/48/49/50/53, Trivy HIGH gate).
+# CI passes GO_BUST=<run_id> so the Go daemon is always rebuilt from current
+# upstream sources; local builds without the arg stay cached as before.
+ARG GO_BUST=
 
 RUN apk add --no-cache git make
 
-RUN git clone --depth=1 https://github.com/amnezia-vpn/amneziawg-go.git /build && \
-
+RUN echo "go-bust=${GO_BUST}" && \
+    git clone --depth=1 https://github.com/amnezia-vpn/amneziawg-go.git /build && \
     cd /build && \
-
-    go get -u ./... && go mod tidy && \
-
+    go get -u ./... && go get golang.org/x/net@latest && go mod tidy && \
     GOOS=linux GOARCH=${TARGETARCH:-$(go env GOARCH)} CGO_ENABLED=0 make && \
-
     chmod +x /build/amneziawg-go
 
 
@@ -140,7 +143,7 @@ RUN git clone --depth=1 https://github.com/amnezia-vpn/amneziawg-go.git /build &
 
 # This saves a lot of disk space.
 
-FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+FROM docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 
 WORKDIR /app
 
@@ -180,9 +183,11 @@ RUN cd /app/server && \
 
 	npm pkg set overrides.tar='>=8.0.5' && \
 
+	npm pkg set overrides.http-cache-semantics='>=4.3.0' && \
+
 	npm install --no-save --omit=dev --no-audit --no-fund libsql@0.5.29 && \
 
-	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.46 && \
+	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.48 && \
 
 	if [ -f package-lock.json ]; then rm package-lock.json; fi && \
 
