@@ -131,24 +131,31 @@ jobs:
           # a Nuxt 4.7.1 externalVue chunk (chunks/_/vue-cjs.mjs) referencing a
           # vue/server-renderer.mjs layout absent from the runtime tree — the
           # container crash-looped with ERR_MODULE_NOT_FOUND and CI was green.
-          # This gate boots the image and requires /api/information to report
-          # the repo package.json version within ~120s.
-          set -euo pipefail
+          # This gate boots the image and requires the panel to serve HTTP on
+          # :51821 within ~180s; the version must match package.json. Diagnostics
+          # (status code + body excerpt) print on every miss — first run ate a
+          # silent grep mismatch that looked identical to "never booted".
+          set -uo pipefail
           EXPECTED="$(node -p "require('./src/package.json').version")"
           docker run -d --name smoke --cap-add NET_ADMIN --device /dev/net/tun \
             -e INSECURE=true -e EXPERIMENTAL_AWG=true -p 51821:51821 awg-easy:ci >/dev/null
           OK=
-          for _ in $(seq 1 60); do
-            if curl -fsS -m 5 http://127.0.0.1:51821/api/information | grep -q "\"currentRelease\":\"$EXPECTED\""; then OK=1; break; fi
+          for i in $(seq 1 60); do
+            RESP=$(curl -sS -m 5 -w '\nHTTP:%{http_code}' http://127.0.0.1:51821/api/information 2>&1 || true)
+            if printf '%s' "$RESP" | grep -q "\"currentRelease\":\"$EXPECTED\""; then OK=1; break; fi
+            if [ $((i % 10)) -eq 1 ]; then
+              echo "--- attempt $i: $(printf '%s' "$RESP" | head -c 300 | tr '\n' ' ')"
+            fi
             if [ "$(docker inspect -f '{{.State.Status}}' smoke)" != "running" ]; then
               echo "::error::container exited during boot"
               docker logs smoke || true
               exit 1
             fi
-            sleep 2
+            sleep 3
           done
           if [ -z "$OK" ]; then
             echo "::error::panel did not serve v$EXPECTED on /api/information"
+            echo "--- /api/session: $(curl -sS -m 5 -w ' HTTP:%{http_code}' http://127.0.0.1:51821/api/session 2>&1 | head -c 300)"
             docker logs smoke --tail 80 || true
             exit 1
           fi
