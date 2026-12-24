@@ -1,9 +1,9 @@
 import type { H3Event, Session, SessionConfig } from 'h3';
+import { DUMMY_ARGON2_HASH } from './password';
 import {
   shouldTouchRememberSession,
   SESSION_TOUCH_THRESHOLD_MS,
 } from '#shared/utils/sessionTouch';
-import { DUMMY_ARGON2_HASH } from './password';
 import type { UserType } from '#db/repositories/user/types';
 
 export type WGSession = Partial<{

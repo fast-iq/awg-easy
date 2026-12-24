@@ -1,9 +1,9 @@
+import { PRESENCE_ONLINE_WINDOW_MS } from './WireGuard';
 import {
   formatOnlineList,
   parseBotCommand,
   type OnlineRowType,
 } from '#shared/utils/botCommands';
-import { PRESENCE_ONLINE_WINDOW_MS } from './WireGuard';
 
 /**
  * Inbound Telegram bot commands (long-polling getUpdates).
