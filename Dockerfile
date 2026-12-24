@@ -29,13 +29,9 @@ RUN pnpm build
 # Build amneziawg-tools
 
 RUN apk add --no-cache linux-headers build-base git && \
-
     git clone https://github.com/amnezia-vpn/amneziawg-tools.git && \
-
     cd amneziawg-tools/src && \
-
     make && \
-
     rm -rf /var/cache/apk/*
 
 
@@ -51,19 +47,12 @@ WORKDIR /build
 # Install linux-lts kernel headers and build dependencies
 
 RUN apk add --no-cache \
-
     git \
-
     linux-lts-dev \
-
     build-base \
-
     bc \
-
     elfutils-dev \
-
     wget \
-
     xz
 
 
@@ -71,9 +60,7 @@ RUN apk add --no-cache \
 # Get the actual LTS kernel version
 
 RUN KERNEL_VERSION=$(apk info linux-lts-dev | grep 'linux-lts-dev-' | sed 's/linux-lts-dev-//;s/-r.*//' | head -1) && \
-
     echo "Building for kernel: $KERNEL_VERSION" && \
-
     echo "$KERNEL_VERSION" > /build/kernel_version.txt
 
 
@@ -89,9 +76,7 @@ RUN git clone https://github.com/amnezia-vpn/amneziawg-linux-kernel-module.git
 WORKDIR /build/amneziawg-linux-kernel-module/src
 
 RUN KERNEL_VERSION=$(cat /build/kernel_version.txt) && \
-
     make KERNELDIR="/usr/src/linux-headers-${KERNEL_VERSION}-0-lts" || \
-
     echo "Kernel module build failed, will use userspace fallback"
 
 
@@ -99,17 +84,11 @@ RUN KERNEL_VERSION=$(cat /build/kernel_version.txt) && \
 # Prepare module for installation
 
 RUN mkdir -p /build/module && \
-
     if [ -f amneziawg.ko ]; then \
-
         cp amneziawg.ko /build/module/ && \
-
         echo "Kernel module built successfully"; \
-
     else \
-
         echo "No kernel module - will use userspace only"; \
-
     fi
 
 
@@ -178,19 +157,12 @@ COPY --from=build /app/server/database/migrations /app/server/database/migration
 # command must stay off, but relying on npm peers across a hoisted pnpm
 # tree is fragile), so vue is requested by name.
 RUN cd /app/server && \
-
 	if [ ! -d node_modules/vue-router ]; then npm cache clean --force || true; rm -rf node_modules; fi && \
-
 	npm pkg set overrides.tar='>=8.0.5' && \
-
 	npm pkg set overrides.http-cache-semantics='>=4.3.0' && \
-
 	npm install --no-save --omit=dev --no-audit --no-fund libsql@0.5.29 && \
-
 	npm install --no-save --omit=dev --no-audit --no-fund vue@3.5.46 && \
-
 	if [ -f package-lock.json ]; then rm package-lock.json; fi && \
-
 	rm -rf ~/.npm
 
 # cli
@@ -232,31 +204,20 @@ COPY --from=kernel_module_builder /build/kernel_version.txt /etc/amneziawg-kerne
 RUN apk upgrade --no-cache
 
 RUN apk add --no-cache \
-
     dpkg \
-
     dumb-init \
-
     iptables \
-
     ip6tables \
-
     nftables \
-
     kmod \
-
     iptables-legacy \
-
     wireguard-tools
 
 
 
 RUN mkdir -p /etc/amnezia && \
-
     ln -s /etc/wireguard /etc/amnezia/amneziawg && \
-
     update-alternatives --install /usr/sbin/iptables iptables /usr/sbin/iptables-legacy 10 --slave /usr/sbin/iptables-restore iptables-restore /usr/sbin/iptables-legacy-restore --slave /usr/sbin/iptables-save iptables-save /usr/sbin/iptables-legacy-save && \
-
     update-alternatives --install /usr/sbin/ip6tables ip6tables /usr/sbin/ip6tables-legacy 10 --slave /usr/sbin/ip6tables-restore ip6tables-restore /usr/sbin/ip6tables-legacy-restore --slave /usr/sbin/ip6tables-save ip6tables-save /usr/sbin/ip6tables-legacy-save
 
 
@@ -265,7 +226,6 @@ RUN mkdir -p /etc/amnezia && \
 # no legacy xtables support (upstream #2834)
 
 RUN update-alternatives --install /usr/sbin/iptables iptables /usr/sbin/iptables-nft 5 --slave /usr/sbin/iptables-restore iptables-restore /usr/sbin/iptables-nft-restore --slave /usr/sbin/iptables-save iptables-save /usr/sbin/iptables-nft-save && \
-
     update-alternatives --install /usr/sbin/ip6tables ip6tables /usr/sbin/ip6tables-nft 5 --slave /usr/sbin/ip6tables-restore ip6tables-restore /usr/sbin/ip6tables-nft-restore --slave /usr/sbin/ip6tables-save ip6tables-save /usr/sbin/ip6tables-nft-save
 
 COPY docker/iptables-backend.sh /usr/local/bin/iptables-backend
